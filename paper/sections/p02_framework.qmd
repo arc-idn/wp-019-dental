@@ -1,0 +1,51 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+**A patient with an oral or dental problem passes through a sequence of services, but claims record only steps with a filed claim.** @fig-framework shows the patient's pathway in JKN, the information claims record at each step and the information outside the claims. Most patients reach a dentist or dental nurse in primary care, while a minority is referred to hospital for outpatient care or admission. Hospital claims carry the verified amount, while primary care records carry no amount.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: the pathway of a patient with an oral or dental problem in JKN, what the claims record at each step and what lies outside the claims.** The diagram uses no data, and H1 to H8 mark the hypotheses that concern each step. Source: ARC analysis."
+#| fig-width: 9
+#| fig-height: 5
+# Conceptual diagram of the pathway of the patient; uses no data. Reads R/09_framework.R; writes tables/framework_fig1.csv.
+f_framework()
+```
+
+The hypotheses (@tbl-hypotheses) state what claims should show if the pathway works as described. The authors wrote the hypotheses after seeing earlier results from the same data. Each hypothesis describes an expected pattern, not a test set in advance. Each hypothesis is read as an association in claims, never as a cause.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, expected patterns in claims, where each appears in the data available now and the data not yet available that would show it"
+# Table of the eight hypotheses. Reads nothing; writes nothing.
+tab(data.frame(
+  Hypothesis = c("H1. The number of patients served rises with the growth of JKN membership, with a fall in 2020 and 2021",
+                 "H2. Primary care carries most patients, and most patients make one visit",
+                 "H3. Care arrives late: patients with pulp and periapical disease outnumber patients with caries, and the ratio rises over the years",
+                 "H4. Hospital care is mostly outpatient care reached on referral from primary care, and the burden of oral surgery rises",
+                 "H5. Most patients are treated in the district of residence, and the provinces differ in the rate of patients served",
+                 "H6. Hospital spending is concentrated in admissions and in a small share of the patients",
+                 "H7. The rate served is lower in the subsidised segments and in districts than in the other segments and in cities",
+                 "H8. The patients served in one year are far fewer than the people with oral problems reported in the community"),
+  `Expected pattern in claims` = c(
+    "A rate of patients served per 1,000 members that rises from 2015 to 2024 and falls in 2020 and 2021",
+    "Most patients with primary care claims only; a large share of patients with one visit in ten years",
+    "A larger number of patients with a pulp or periapical diagnosis than with a caries diagnosis; a ratio that rises with the years",
+    "Outpatient visits far outnumber admissions; most outpatient visits carry a referral link; impaction and admissions rise after 2021",
+    "Most hospital episodes inside the district of residence; a larger share of episodes outside the province in the eastern islands; low rates in the eastern provinces",
+    "Admissions carry a large share of the verified amount; a small share of the patients carries most of the amount",
+    "Lower rates of patients served among the subsidised members than among salaried members; a lower rate in districts than in cities",
+    "A national rate of patients served far below the share of the population with a problem, and below the share that received care from a dental professional"),
+  `Where it appears in the data available now` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  `Data not yet available that would show it` = c(
+    "The number of members in each year of the sample, to separate the growth of the scheme from the growth of use",
+    "Contacts in private practice and care paid out of pocket, outside JKN",
+    "The date of the first symptom and the date of the first visit; the codes of the procedures",
+    "The procedure code of each visit and the facility that sent each patient",
+    "The identity of the hospital and the distance between the home and the facility",
+    "The amount paid by capitation for each visit in primary care",
+    "Household wealth and the distance to the nearest dentist",
+    "Survey and claims data on one definition of an oral problem"),
+  check.names = FALSE))
+```
+
+*Note.* H1 to H8 follow the pathway in @fig-framework. The authors developed the framework for the paper from the sources cited in the text. *Source:* ARC analysis.

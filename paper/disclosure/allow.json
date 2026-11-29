@@ -1,0 +1,91 @@
+{
+ "tree": [
+  [
+   "code/R/sql_engine/engine_dental.R",
+   "6 served patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "code/R/sql_engine/engine_dental.R",
+   "7 served patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "outputs/tables/B5_visits_by_diagnosis.csv",
+   "2 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "outputs/tables/B5_visits_by_diagnosis.csv",
+   "3 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "2 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "3 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "five visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "three visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p06_results.qmd",
+   "two visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "2 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "3 visits",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "two visits",
+   "Of the patients, 18.6% made",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "three visits",
+   "ients, 18.6% made two visits, 9.6% made",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "five visits",
+   "ade three visits and 10.4% made four or",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "2 visits",
+   "",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "3 visits",
+   "",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

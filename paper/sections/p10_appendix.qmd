@@ -1,0 +1,522 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+The numbers of every table of the earlier edition are unchanged, and the statements and labels in @tbl-corrections are corrected. The table gives each item in the earlier edition and in this edition.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Item = c("Text of the summary of primary care: share of patients served in hospital only", "Table of the cost by age group (earlier Table H.3) and its figure",
+           "Figure of the age-standardised ratio by segment (earlier Table I.11)", "Chart text on the distribution of patients by island",
+           "Chart text on the fall in 2020 and 2021", "Chart text on the rate in cities and districts", "Text of the equity summary: the inverse care law",
+           "Text of the summary of the table of characteristics: referral of severe cases", "Text on the rise of impaction after the pandemic", "Text of the summary of hospital spending: dominance of admissions",
+           "Text of the summary of referral: share of outpatient visits with a link in 2019", "Names of the exhibits"),
+  `Earlier edition` = c("The text gives 2.7% of the patients in hospital only and, in the same paragraph, 3.2% going straight to hospital",
+                        "Titled cost per capita and cost per weighted patient",
+                        "Titled the age-standardised burden ratio",
+                        "Concentration on Java follows the distribution of JKN members",
+                        "The decline is explained as pandemic restrictions",
+                        "Cities are higher, which means better access in urban areas",
+                        "This is the inverse care law: those who need the care most are served least",
+                        "Patients in hospital are older and more urban than patients in primary care, consistent with referral of severe cases to city hospitals",
+                        "The burden is consistent with an accumulation of deferred cases", "Spending is highly concentrated, consistent with the dominance of surgical and inpatient cases",
+                        "84% in 2019",
+                        "Titles carry the identifiers of the earlier analysis plan in brackets"),
+  `This edition` = c(paste0(N$cov_fkrtl_only$text, " in hospital only, the weighted share; the carried exhibit counts the patients of the sample (", N$gate_bypass$text, ") and is labelled so"),
+                     "Titled the mean verified amount of a claim by age group, because the value is the weighted mean of claims; the numbers are unchanged",
+                     "Titled the age-standardised ratio of the age composition of the patients; the ratio is not a rate and not a burden; the numbers are unchanged",
+                     paste0("Java holds ", N$java_pts$text, " of the patients and ", N$java_mem$text, " of the members, so the patients are more concentrated in Java than the members are; the statement is corrected"),
+                     "The fall is described, and the claims do not show the reason",
+                     paste0("Rate of ", N$urb_city$text, " in cities and ", N$urb_kab$text, " in districts, described as a rate and not as a measure of access"),
+                     "The pattern is in the direction of the law, and the claims carry no measure of need",
+                     "The text states the shares and does not state the reason",
+                     "The rise may follow deferred care, and the claims do not allow the check", paste0("Admissions carry ", N$adm_amt_share$text, " of the amount and outpatient claims carry ", N$out_amt_share$text, "; the setting of the costliest patients is not shown"),
+                     paste0(N$gate19$text, " in 2019, as in the table"),
+                     "The identifiers are removed from the captions of the exhibits; the earlier titles are listed in Appendix A.2"),
+  check.names = FALSE))
+```
+
+*Note.* The counts behind the statements are in the tables of @sec-rq2, @sec-rq4, @sec-rq6 and @sec-rq7. The corrected statements are text and labels, and no table has a changed number. *Source:* ARC analysis.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of the earlier edition appears in this edition, and @tbl-exhibit-map gives the place of each exhibit. The numbers behind each exhibit are in the folder of the companion tables and in the companion workbook.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and where each is in this edition"
+# Table of the exhibits of the earlier edition and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+em <- read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE)
+tab(data.frame(`Exhibit of the earlier edition` = paste0(ifelse(em$old_kind == "figure", "Figure: ", ""), em$old), `This edition` = paste0("@", em$new_label), check.names = FALSE))
+```
+
+*Note.* The framework figure and the tables of the research questions, hypotheses, sources, measures, assumptions, results by hypothesis, data required, corrections, objects carried as printed, code map and revision history are new in this edition. *Source:* ARC analysis.
+
+## A.3 Detailed tables {.unnumbered #sec-app-tables}
+
+The tables give the numbers behind the Results figures.
+
+```{r}
+#| label: tbl-l03
+#| tbl-cap: "Hospital patients by the position of the dental diagnosis. Unit: unique patients."
+# Table L0.3: FKRTL by Position of Oral-Dental Diagnosis: the table as printed. Reads A$fkrtl_split. Writes tables/L0_fkrtl_split_tab.csv.
+spt<-A$fkrtl_split|>mutate(pct=round(100*wt/sum(wt),1),grp_en=unname(SDX_EN[grp]))|>select(`FKRTL group`=grp_en,`Sample`=raw,`Weighted`=wt,`%`=pct)|>wcsv("L0_fkrtl_split_tab")
+gt::gt(spt)|>
+  gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gt::data_color(columns=Weighted,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-l04
+#| tbl-cap: "Primary diagnosis of hospital patients whose dental code is only in the secondary diagnosis. Unit: claims."
+# Table L0.4: Primary Diagnosis among SDX-only FKRTL: the table as printed. Reads A$sdx_primary_mix. Writes tables/L0_sdx_primary_mix_tab.csv.
+smt<-A$sdx_primary_mix|>filter(icd3!="")|>head(10)|>mutate(label=klab(icd3))|>select(icd3,label,raw,wt)|>wcsv("L0_sdx_primary_mix_tab")
+gt::gt(smt)|>gt::cols_label(icd3="ICD-10 (primary dx)",label="Description",raw="Claims (sample)",wt="Claims (weighted)")|>
+  gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data; FKRTL; patients with a K00-K14 code only in SDX. Most are not dental codes, so dental is an incidental comorbidity rather than the reason for admission.
+
+```{r}
+#| label: tbl-a1
+#| tbl-cap: "Oral-dental patients served per year. Unit: unique patients."
+# Table A.1: Oral-Dental Patients Served per Year: the table as printed. Writes tables/A1_prev_year_tab.csv.
+pyt<-py|>transmute(Year=yr,`Sample`=raw_pts,`Weighted`=wt_pts,`FKTP (weighted)`=wt_fktp,`FKRTL (weighted)`=wt_fkrtl)|>wcsv("A1_prev_year_tab")
+gt::gt(pyt)|>
+  gt::fmt_number(columns=2:5,decimals=0,use_seps=TRUE)|>gt::data_color(columns=Weighted,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-a2
+#| tbl-cap: "Weighted visits per year by setting. Unit: visits."
+# Table A.2: Weighted Visits per Year by Setting: the table as printed. Reads A$util_year. Writes tables/A2_util_year_tab.csv.
+uyt<-A$util_year|>mutate(level_en=unname(LVL_EN[level]))|>select(yr,level_en,raw,wt)|>pivot_wider(names_from=level_en,values_from=c(raw,wt),values_fill=0)|>arrange(yr)|>wcsv("A2_util_year_tab")
+gt::gt(uyt|>select(Year=yr,starts_with("wt_")))|>
+  gt::cols_label_with(columns=starts_with("wt_"),fn=function(x) sub("^wt_","",x))|>
+  gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-a3
+#| tbl-cap: "Patients by age group and sex. Unit: unique patients (weighted)."
+# Table A.3: Oral-Dental Patients by Age & Sex: the table as printed. Reads A$pyramid. Writes tables/A3_pyramid_tab.csv.
+pyrt<-A$pyramid|>mutate(sl=ifelse(sex==1,"Male","Female"))|>select(ageband,sl,wt)|>pivot_wider(names_from=sl,values_from=wt,values_fill=0)|>arrange(ageband)|>wcsv("A3_pyramid_tab")
+gt::gt(pyrt)|>gt::cols_label(ageband="Age group")|>
+  gt::fmt_number(columns=c(`Male`,`Female`),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-b1
+#| tbl-cap: "Most frequent oral-dental diagnoses at FKTP (code + name). Unit: visits."
+# Table B.1: Most Frequent Oral-Dental Diagnoses at FKTP (code + name): the table as printed. Reads A$fktp_dx_top. Writes tables/B1_fktp_dx_tab.csv.
+fdt<-A$fktp_dx_top|>filter(icd3!="")|>head(12)|>left_join(ICDLAB,by="icd3")|>mutate(label=klab(icd3))|>select(icd3,label,raw,wt)|>wcsv("B1_fktp_dx_tab")
+gt::gt(fdt)|>gt::cols_label(icd3="ICD-10",label="Oral-dental disease",raw="Visits (sample)",wt="Visits (weighted)")|>
+  gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE)|>gt::data_color(columns=wt,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-b2
+#| tbl-cap: "FKTP vs FKRTL coverage. Unit: unique patients."
+# Table B.2: FKTP vs FKRTL Coverage: the table as printed. Reads A$coverage. Writes tables/B2_coverage_tab.csv.
+covt<-A$coverage|>filter(grpc!="Lainnya")|>mutate(grpc_en=unname(COV_EN[grpc]))|>select(Coverage=grpc_en,`Sample`=raw,`Weighted`=wt,`%`=pct)|>wcsv("B2_coverage_tab")
+gt::gt(covt)|>gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-b3
+#| tbl-cap: "FKTP diagnoses by region. Unit: visits."
+# Table B.3: FKTP Diagnoses by Region: the table as printed. Reads A$fktp_dx_island. Writes tables/B3_fktp_dx_island_tab.csv.
+fit<-A$fktp_dx_island|>filter(icd3 %in% c("K02","K04","K05","K01","K00","K12"))|>mutate(label=klab(icd3),grp_en=ifelse(grp=="Jawa","Java","Off-Java"))|>select(icd3,label,grp_en,wt,pct)|>arrange(label,grp_en)|>wcsv("B3_fktp_dx_island_tab")
+gt::gt(fit)|>gt::cols_label(icd3="ICD-10",label="Condition",grp_en="Region",wt="Visits (weighted)",pct="% within region")|>gt::fmt_number(columns=wt,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-b4
+#| tbl-cap: "Visits per patient. Unit: unique patients."
+# Table B.4: Visits per Patient: the table as printed. Reads A$visits_per_pt. Writes tables/B4_visits_per_pt_tab.csv.
+vpt<-A$visits_per_pt|>select(`Number of visits`=nv_cat,`Sample`=raw,`Weighted`=wt,`%`=pct)|>wcsv("B4_visits_per_pt_tab")
+gt::gt(vpt)|>gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-b6
+#| tbl-cap: "Diagnoses within each visit-count category. Unit: weighted % of the patients of each category."
+# Table B.6: diagnoses within each visit-count category (column shares). Reads A$visits_dx. Writes tables/B6_diagnoses_by_visits.csv.
+b6 <- vd$composition |> rename(`First recorded diagnosis` = group, `1 visit (%)` = `1`, `2 visits (%)` = `2`, `3 visits (%)` = `3`,
+  `4-5 visits (%)` = `4-5`, `6+ visits (%)` = `6+`) |> wcsv("B6_diagnoses_by_visits")
+gt::gt(b6)  |>
+  gt::fmt_number(columns = 2:6, decimals = 1)  |> gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-c1
+#| tbl-cap: "Condition spectrum (per unique patient). Unit: unique patients."
+# Table C.1: Condition Spectrum (per unique patient): the table as printed. Reads A$cond_mix. Writes tables/C1_cond_mix_tab.csv.
+cmt<-A$cond_mix|>mutate(kondisi_en=condmix_en(kondisi))|>select(Condition=kondisi_en,`Sample`=n_pts,`Weighted`=wt_pts,`%`=pct)|>wcsv("C1_cond_mix_tab")
+gt::gt(cmt)|>gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gt::data_color(columns=Weighted,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-c2
+#| tbl-cap: "Ratio of patients with pulpitis (K04) to patients with caries (K02), by year. Unit: unique patients (weighted)."
+# Table C.2: Late-Care Ratio (Pulpitis/Caries) per Year: the table as printed. Reads A$latecare_year. Writes tables/C2_latecare_tab.csv.
+lct<-A$latecare_year|>select(Year=yr,`Caries (K02)`=karies,`Pulpitis (K04)`=pulpa,`Pulpitis/Caries ratio`=ratio_pulp_caries)|>wcsv("C2_latecare_tab")
+gt::gt(lct)|>
+  gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=2)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; K04 = diseases of the pulp and periapical tissues, labelled pulpitis here
+
+```{r}
+#| label: tbl-c3
+#| tbl-cap: "Patients by condition per year. Unit: unique patients (weighted)."
+# Table C.3: Patients by Condition per Year: the table as printed. Reads A$cond_year. Writes tables/C3_cond_year_tab.csv.
+cyt<-A$cond_year|>rename(Year=yr,Caries=karies,Pulpitis=pulpa,Periodontal=periodontal,Impaction=impaksi,Developmental=perkembangan,Stomatitis=stomatitis)|>wcsv("C3_cond_year_tab")
+gt::gt(cyt)|>gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-c4
+#| tbl-cap: "Conditions by age. Unit: unique patients (weighted)."
+# Table C.4: Conditions by Age: the table as printed. Reads A$cond_age. Writes tables/C4_cond_age_tab.csv.
+cat_<-A$cond_age|>rename(`Age group`=age_kat,Total=total,Caries=Karies,Pulpitis=Pulpa,Impaction=Impaksi,Developmental=Perkembangan)|>wcsv("C4_cond_age_tab")
+gt::gt(cat_)|>gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-c5
+#| tbl-cap: "Conditions by sex. Unit: unique patients (weighted)."
+# Table C.5: Conditions by Sex: the table as printed. Reads A$cond_sex. Writes tables/C5_cond_sex_tab.csv.
+cst<-A$cond_sex|>mutate(sl_en=recode(sl,"Laki-laki"="Male","Perempuan"="Female"))|>select(`Sex`=sl_en,Caries=Karies,Pulpitis=Pulpa,Periodontal,Impaction=Impaksi,Total=total)|>wcsv("C5_cond_sex_tab")
+gt::gt(cst)|>gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d1
+#| tbl-cap: "FKRTL by setting. Unit: visits."
+# Table D.1: FKRTL by Setting: the table as printed. Reads A$fkrtl_setting. Writes tables/D1_setting_tab.csv.
+fst<-A$fkrtl_setting|>mutate(pct=round(100*wt/sum(wt),1),setting_en=unname(SET_EN[setting]))|>select(Setting=setting_en,`Sample`=raw,`Weighted`=wt,`%`=pct)|>wcsv("D1_setting_tab")
+gt::gt(fst)|>gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d2
+#| tbl-cap: "Most frequent oral-dental diagnoses at FKRTL (code + name). Unit: visits."
+# Table D.2: Most Frequent Oral-Dental Diagnoses at FKRTL (code + name): the table as printed. Reads A$fkrtl_dx_top. Writes
+# tables/D2_fkrtl_dx_tab.csv.
+fxt<-A$fkrtl_dx_top|>filter(icd3!="")|>head(12)|>mutate(label=klab(icd3))|>select(icd3,label,raw,wt)|>wcsv("D2_fkrtl_dx_tab")
+gt::gt(fxt)|>gt::cols_label(icd3="ICD-10",label="Oral-dental disease (FKRTL)",raw="Visits (sample)",wt="Visits (weighted)")|>
+  gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE)|>gt::data_color(columns=wt,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d3
+#| tbl-cap: "Oral-surgery / severe-case proxy. Unit: unique patients (weighted)."
+# Table D.3: Oral-Surgery / Severe-Case Proxy: the table as printed. Writes tables/D3_extraction_proxy_tab.csv.
+proxt<-prox|>arrange(desc(wt))|>select(Category=kategori,`Weighted`=wt,`% of dental patients`=pct_total)|>wcsv("D3_extraction_proxy_tab")
+gt::gt(proxt)|>gt::fmt_number(columns=2,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d4
+#| tbl-cap: "Oral-surgery proxy per year. Unit: unique patients (weighted)."
+# Table D.4: Oral-Surgery Proxy per Year: the table as printed. Reads A$extraction_year. Writes tables/D4_extraction_year_tab.csv.
+eyt<-A$extraction_year|>select(Year=yr,`Impaction (K01)`=impaksi_wt,`Dental inpatient`=inap_wt)|>wcsv("D4_extraction_year_tab")
+gt::gt(eyt)|>gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d5
+#| tbl-cap: "FKP02 referral gate by year & setting. Unit: FKRTL episodes."
+# Table D.5: FKP02 Referral Gate by Year & Setting: the table as printed. Writes tables/D1_ref_gate_tab.csv.
+rgt<-rg|>select(Year=yr,Setting=lvl,`Episodes`=n,`With FKP02 link`=n_gate,`% referred`=pct_gate)|>wcsv("D1_ref_gate_tab")
+gt::gt(rgt)|>gt::fmt_number(columns=c(3,4),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=5,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data; FKRTL; FKP02 populated ~2018-2023; inpatient often direct admission, not via FKTP referral.
+
+```{r}
+#| label: tbl-d6
+#| tbl-cap: "Referrer type (FKL28). Unit: FKRTL episodes."
+# Table D.6: Referrer Type (FKL28): the table as printed. Reads A$ref_type. Writes tables/D2_ref_type_tab.csv.
+rtt<-A$ref_type|>filter(pct>=0.2)|>mutate(referrer=refen(referrer))|>select(`Referrer type`=referrer,`Sample`=raw,`Weighted`=wt,`%`=pct)|>wcsv("D2_ref_type_tab")
+gt::gt(rtt)|>gt::fmt_number(columns=c(2,3),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-d7
+#| tbl-cap: "Referral geography (referring vs serving). Unit: % FKRTL episodes."
+# Table D.7: Referral Geography (referring vs serving): the table as printed. Writes tables/D3_ref_geo_tab.csv.
+rgt2<-rgeo|>rename(`Referral flow`=Flow,`% episodes`=pct)|>wcsv("D3_ref_geo_tab")
+gt::gt(rgt2)|>gt::fmt_number(columns=2,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Referring facility (FKL25/26) versus serving facility (FKL05/06) for episodes with a recorded referrer.
+
+```{r}
+#| label: tbl-e1
+#| tbl-cap: "Residence against the district of the serving hospital. Unit: % FKRTL episodes."
+# Table E.1: Residence vs Serving Facility: the table as printed. Writes tables/E1_geo_resfac_tab.csv.
+erft<-erf|>rename(`Service flow`=Flow,`% episodes`=pct)|>wcsv("E1_geo_resfac_tab")
+gt::gt(erft)|>gt::fmt_number(columns=2,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Serving facility (FKL05/06) versus residence (PSTV09/10).
+
+```{r}
+#| label: tbl-e2
+#| tbl-cap: "Cross-province service by island. Unit: FKRTL episodes."
+# Table E.2: Cross-Province Service by Island: the table as printed. Reads A$geo_outdistrict. Writes tables/E2_geo_outdist_tab.csv.
+eodt<-A$geo_outdistrict|>filter(!is.na(island))|>mutate(island=isl_en(island))|>select(`Residence island`=island,`Episodes`=n,`Cross-province`=cross_prov,`% cross-province`=pct_cross_prov)|>wcsv("E2_geo_outdist_tab")
+gt::gt(eodt)|>gt::fmt_number(columns=c(2,3),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-h1
+#| tbl-cap: "Verified amount of hospital claims by year, in the sample and in the national projection. Unit: claims and rupiah."
+# Table H.1: FKRTL Oral-Dental Spending per Year (raw in-sample & national projection): the table as printed. Reads A$cost_year. Writes
+# tables/H1_cost_year_tab.csv.
+cyrt<-A$cost_year|>select(Year=yr,`Claims (sample)`=n_claims,`Raw in-sample (billion Rp)`=insample_bil_idr,`National projection (billion Rp)`=total_bil_idr,`Mean/claim (Rp)`=mean_cost)|>wcsv("H1_cost_year_tab")
+gt::gt(cyrt)|>gt::fmt_number(columns=c(2,3,4,5),decimals=0,use_seps=TRUE)|>gt::data_color(columns=4,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members). Cost is the verified amount (FKL48).
+
+```{r}
+#| label: tbl-h2
+#| tbl-cap: "Hospital claims and verified amount by setting. Unit: claims and rupiah."
+# Table H.2: FKRTL Spending by Setting: the table as printed. Reads A$cost_setting. Writes tables/H2_cost_setting_tab.csv.
+csgt<-A$cost_setting|>mutate(tril=round(total_bil/1000,2),setting_en=unname(SET_EN[setting]))|>select(Setting=setting_en,`Claims`=n_claims,`Total (billion Rp)`=total_bil,`Total (trillion Rp)`=tril,`Mean/claim (Rp)`=mean_cost)|>wcsv("H2_cost_setting_tab")
+gt::gt(csgt)|>gt::fmt_number(columns=c(2,3,5),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=2)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members). Cost is the verified amount (FKL48).
+
+```{r}
+#| label: tbl-h3
+#| tbl-cap: "Mean verified amount of a hospital claim by age group. Unit: rupiah per claim, weighted."
+# Table H.3: FKRTL Cost per Capita by Age: the table as printed. Reads A$cost_age. Writes tables/H3_cost_age_tab.csv.
+cpat<-A$cost_age|>mutate(tril=round(total_bil/1000,2))|>select(`Age group`=ageband,`Claims`=n_claims,`Total (billion Rp)`=total_bil,`Cost/capita (Rp)`=cost_percapita)|>wcsv("H3_cost_age_tab")
+gt::gt(cpat)|>gt::fmt_number(columns=c(2,3,4),decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members). Cost is the verified amount (FKL48).
+
+```{r}
+#| label: tbl-h5
+#| tbl-cap: "Share of the hospital amount carried by the costliest patients. Unit: % of total FKRTL spend."
+# Table H.5: FKRTL Spending Concentration (Pareto): the table as printed. Reads A$cost_pareto. Writes tables/H4_cost_pareto_tab.csv.
+prt<-A$cost_pareto|>select(`Costliest patients (cumulative %)`=top_pct,`Share of FKRTL spend (%)`=share)|>wcsv("H4_cost_pareto_tab")
+gt::gt(prt)|>gt::fmt_number(columns=1:2,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. FKRTL spending per patient (FKL48 x PSTV15) excludes FKTP capitation and covers only the hospital component.
+
+```{r}
+#| label: tbl-i0
+#| tbl-cap: "Annual served rate per 1,000 members. Unit: per 1,000 members/year."
+# Table I.0: Annual Served Rate per 1,000 Members: the table as printed. Reads A$annual_rate. Writes tables/I0_annual_rate_tab.csv.
+art<-A$annual_rate|>select(Year=yr,`Served (weighted)`=served_wt,`2024 member base`=gp,`per 1,000 (annual)`=rate_per1000)|>wcsv("I0_annual_rate_tab")
+gt::gt(art)|>
+  gt::fmt_number(columns=c(2,3),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=1)|>gt::data_color(columns=4,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i1
+#| tbl-cap: "15 provinces with the highest served rate. Unit: per 1,000 members."
+# Table I.1: 15 Provinces with the Highest Served Rate: the table as printed. Reads A$served_rate_prov. Writes tables/I1_served_prov_tab.csv.
+srt<-A$served_rate_prov|>filter(!is.na(rate_per1000))|>arrange(desc(rate_per1000))|>head(15)|>mutate(island_en=isl_en(island))|>select(Province=prov_name,Island=island_en,`Served (weighted)`=served_wt,`Members (weighted)`=gp,`per 1,000`=rate_per1000)|>wcsv("I1_served_prov_tab")
+gt::gt(srt)|>gt::fmt_number(columns=c(3,4),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=5,decimals=1)|>gt::data_color(columns=5,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i2
+#| tbl-cap: "Served rate by segment. Unit: per 1,000 members."
+# Table I.2: Served Rate by Segment: the table as printed. Reads A$equity_segment. Writes tables/I2_segment_tab.csv.
+eqt<-A$equity_segment|>mutate(segmen_en=unname(SEG_EN[segmen]),pbi_en=unname(PBI_EN[pbi]))|>select(Segment=segmen_en,Group=pbi_en,`Served (weighted)`=served_wt,`Members (weighted)`=gp,`per 1,000`=rate_per1000)|>arrange(desc(`per 1,000`))|>wcsv("I2_segment_tab")
+gt::gt(eqt)|>gt::fmt_number(columns=c(3,4),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=5,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i3
+#| tbl-cap: "Served rate city vs district. Unit: per 1,000 members."
+# Table I.3: Served Rate City vs District: the table as printed. Reads A$equity_urban_rate. Writes tables/I3_urban_tab.csv.
+urt<-A$equity_urban_rate|>mutate(urb_en=unname(URB_EN[urb]))|>select(`Area type`=urb_en,`Served (weighted)`=served_wt,`Members (weighted)`=gp,`per 1,000`=rate_per1000)|>wcsv("I3_urban_tab")
+gt::gt(urt)|>gt::fmt_number(columns=c(2,3),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=4,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i4
+#| tbl-cap: "Patients served by island per year. Unit: unique patients (weighted)."
+# Table I.4: Patients Served by Island per Year: the table as printed. Reads A$prev_year_island. Writes tables/I4_prev_year_island_tab.csv.
+iyt<-A$prev_year_island|>filter(island!="Tidak diketahui")|>mutate(island_en=isl_en(island))|>select(yr,island_en,wt)|>pivot_wider(names_from=island_en,values_from=wt,values_fill=0)|>arrange(yr)|>rename(Year=yr)|>wcsv("I4_prev_year_island_tab")
+gt::gt(iyt)|>gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i5
+#| tbl-cap: "Patients served by PBI group per year. Unit: unique patients (weighted)."
+# Table I.5: Patients Served by PBI Group per Year: the table as printed. Reads A$prev_year_seg. Writes tables/I5_prev_year_seg_tab.csv.
+syt<-A$prev_year_seg|>mutate(pbi_en=unname(PBI_EN[pbi]))|>select(yr,pbi_en,wt)|>pivot_wider(names_from=pbi_en,values_from=wt,values_fill=0)|>arrange(yr)|>rename(Year=yr)|>wcsv("I5_prev_year_seg_tab")
+gt::gt(syt)|>gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024. Patients with an ICD-10 code K00 to K14 (PSTV15-weighted national projection of JKN members).
+
+```{r}
+#| label: tbl-i8
+#| tbl-cap: "Representation index by membership segment. Unit: index and %."
+# Table I.8: Representation Index by Segment (I1): the table as printed. Reads A$repr_index. Writes tables/I1_repr_index_tab.csv.
+rit<-A$repr_index|>filter(!is.na(repr_index))|>mutate(segmen=segen(segmen))|>select(Segment=segmen,`Served (weighted)`=served_wt,`Members (weighted)`=member_wt,`Served share (%)`=served_share,`Member share (%)`=member_share,`Representation index`=repr_index)|>wcsv("I1_repr_index_tab")
+gt::gt(rit)|>gt::fmt_number(columns=c(2,3),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=c(4,5),decimals=1)|>gt::fmt_number(columns=6,decimals=2)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Segment share of dental patients versus segment share of all JKN members. A value <1 means under-representation.
+
+```{r}
+#| label: tbl-i9
+#| tbl-cap: "Concentration Index. Unit: index between -1 and 1."
+# Table I.9: Concentration Index (I6): the table as printed. Writes tables/I6_conc_index_tab.csv.
+cit<-cid|>rename(`Outcome measure`=Measure,`Concentration Index`=CI)|>wcsv("I6_conc_index_tab")
+gt::gt(cit)|>gt::fmt_number(columns=2,decimals=3)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Concentration Index in [-1,1]. The SES-rank proxy uses JKN segment (PBI-APBN<PBI-APBD<PBPU<PPU<Non-worker) in place of household wealth. CI>0 indicates use concentrated in better-off segments among patients served.
+
+```{r}
+#| label: tbl-i10
+#| tbl-cap: "Share of the patients ever referred to hospital, by membership segment, with the test of the gradient. Unit: patients of the sample and share referred."
+# Table I.10: SES Gradient (chi-square + Cramer V, I5): the table as printed. Reads A$ses_gradient_fkrtl. Writes tables/I5_ses_gradient_tab.csv.
+sgt<-A$ses_gradient_fkrtl$table|>mutate(seg=segen(seg))|>select(Segment=seg,`Sample`=n,`% referred to FKRTL`=pct_pos)|>wcsv("I5_ses_gradient_tab")
+gt::gt(sgt)|>gt::fmt_number(columns=2,decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=3,decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Unweighted test with weighted % shown. A small Cramer V indicates a weak gradient among patients already diagnosed.
+
+```{r}
+#| label: tbl-i11
+#| tbl-cap: "Age-standardised ratio of the age composition of the patients, by membership segment. Unit: weighted patients and ratio (cohort = 1)."
+# Table I.11: Age-Standardised Ratio (I7): the table as printed. Reads A$age_std_seg. Writes tables/I7_age_std_seg_tab.csv.
+ast<-A$age_std_seg|>filter(!is.na(std_ratio)&group!="Missing")|>mutate(group=segen(group))|>select(Segment=group,`Patients (weighted)`=crude_n,`Age-std ratio`=std_ratio)|>wcsv("I7_age_std_seg_tab")
+gt::gt(ast)|>gt::fmt_number(columns=2,decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=3,decimals=3)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Direct standardisation to the SP2020 age structure. The ratio is relative to cohort composition. An absolute rate requires a national age-specific denominator, unavailable here.
+
+```{r}
+#| label: tbl-j2
+#| tbl-cap: "Cascade from the oral problem in the community to the care received and to the patients served by JKN. Unit: % of population."
+# Table J.2: Cascade vs Riskesdas 2018 Prevalence: the table as printed. Writes tables/F_cascade_ski_tab.csv.
+CASCSRC_EN<-c(
+ "Riskesdas 2018 (masalah gigi-mulut 12 bln terakhir)"="Riskesdas 2018 (oral-dental problem, past 12 months)",
+ "Riskesdas 2018 (menerima perawatan dari tenaga medis gigi, EMD)"="Riskesdas 2018 (received care from a dental health professional, EMD)",
+ "JKN reguler (per 1.000 peserta / 10, proksi terlayani tahunan)"="JKN regular (per 1,000 members / 10, annual served proxy)")
+cascsrc_en<-function(x){o<-unname(CASCSRC_EN[as.character(x)]);ifelse(is.na(o),as.character(x),o)}
+cskt<-csk|>mutate(source=cascsrc_en(source))|>select(Step=step_en,`% of population`=pct,`Gap from problem (pp)`=gap_from_measured,Source=source)|>wcsv("F_cascade_ski_tab")
+gt::gt(cskt)|>gt::fmt_number(columns=c(2,3),decimals=1)|>gfmt()
+```
+
+*Source:* Riskesdas 2018 (oral-dental problems over 12 mo and receipt of dental professional care/EMD). JKN regular sample (annual served proxy). Claims record no clinical outcome, so a 'cured/healthy' step is unavailable.
+
+
+## A.4 Inputs of the paper and the checks of the inputs, objects carried as printed {.unnumbered #sec-app-frozen}
+
+**The aggregate file does not hold the values of `r N$n_frozen_all$text` objects of the earlier edition of 3 July 2026, and the paper carries the printed values.** The script that built `r N$n_frozen_absent$text` of the objects was lost, and `r N$n_frozen_diff$text` objects of the file differ from the printed values. The values were read from the exhibits of the earlier edition, to the digits printed, and the exhibits are drawn from the values (@tbl-frozen). The validator of @tbl-q1 is recomputed from the file and the objects.
+
+```{r}
+#| label: tbl-frozen
+#| tbl-cap: "Objects carried as printed in the earlier edition and the exhibits that use the objects"
+# Table of the objects carried as printed. Reads nothing; writes nothing.
+tab(data.frame(
+  Object = c("Characteristics of patients (Table 1)", "Gatekeeping", "Referral link by year and setting", "Referrer type", "Referral geography", "Residence and serving facility", "Cross-province service by island",
+             "Service deserts", "Spending concentration", "Hospital amount in the sample", "Representation index by segment", "Concentration Index", "Gradient of referral by segment",
+             "Age-standardised ratio by segment", "Cascade against Riskesdas 2018",
+             "Condition spectrum, conditions by year, by age and by sex", "Hospital diagnoses, oral surgery proxy and its trend", "Hospital patients by position of the dental code and the primary diagnoses of the secondary group"),
+  `Exhibits` = c("@tbl-l05", "@fig-gate", "@fig-d5", "@fig-d6", "@fig-d7", "@fig-e1", "@fig-e2", "@fig-e3", "@fig-h5", "@tbl-h1", "@fig-i8", "@fig-i9", "@fig-i10", "@fig-i11", "@fig-j2",
+                 "@fig-c1, @fig-c3, @fig-c4 and @fig-c5", "@fig-d2, @fig-d3 and @fig-d4", "@fig-l03 and @fig-l04"),
+  Treatment = c(rep("Not held in the file; carried as printed", 15), rep("Differs from the file; printed values used", 3)),
+  check.names = FALSE))
+```
+
+*Note.* The residence by island (@fig-resfac-island) is not carried: the figure reads a separate extraction from the claims with the same case definition. *Source:* ARC analysis.
+
+## A.5 Inputs of the paper and the checks of the inputs, consistency checks {.unnumbered #sec-app-checks}
+
+The paper runs `r N$val_n$text` arithmetic checks on the aggregate file and the carried objects, and `r N$val_ok$text` checks passed (@tbl-q1). The checks test the order of the patients in the cohort flow, the sums of the shares, the order of the cumulative shares of spending and the range of the indices.
+
+```{r}
+#| label: tbl-q1
+#| tbl-cap: "Consistency checks of the aggregate file. Unit: checks."
+# Table Q.1: Numeric Consistency Validator (Q2): the table as printed. Reads A$validator. Writes tables/Q2_validator.csv.
+CHECK_EN<-c(
+ "Pasien gigi >= pasien rawat inap"="Dental patients >= inpatient patients",
+ "Jumlah (FKTP + FKRTL) pasien >= total unik"="Sum (FKTP + FKRTL) patients >= total unique",
+ "Cakupan % (FKTP/FKRTL/keduanya) jumlah ~100"="Coverage % (FKTP/FKRTL/both) sums to ~100",
+ "Pareto biaya monoton naik (kumulatif)"="Cost Pareto monotonic increasing (cumulative)",
+ "Pareto share dalam [0,100]"="Pareto share within [0,100]",
+ "Representasi indeks segmen dalam (0,5)"="Segment representation index within (0,5)",
+ "Geografi rujukan same_kab+cross_kab+cross_prov ~100"="Referral geography same_kab+cross_kab+cross_prov ~100",
+ "Kaskade Riskesdas monoton menurun (bermasalah>=EMD>=terlayani)"="Riskesdas cascade monotonic decreasing (problem>=EMD>=served)",
+ "Indeks Konsentrasi utilisasi dalam [-1,1]"="Concentration Index of utilisation within [-1,1]")
+checken<-function(x){o<-unname(CHECK_EN[as.character(x)]);ifelse(is.na(o),as.character(x),o)}
+qv<-A$validator|>mutate(check=checken(check))|>wcsv("Q2_validator")
+gt::gt(qv|>select(check,observed,expected,status))|>gt::cols_label(check="Check",observed="Observed",expected="Expected",status="Status")|>
+  gt::tab_style(style=gt::cell_text(weight="bold"),locations=gt::cells_body(columns=status))|>gfmt()
+```
+
+*Source:* Automated arithmetic checks over the aggregate bundle dental_jkn_aggregates.rds.
+
+
+## A.6 Analyses that cannot be computed {.unnumbered #sec-app-na}
+
+The cost of each type of procedure (extraction, filling, root canal treatment and scaling) cannot be computed. Capitation pays for primary care, so a visit has no amount. Hospital claims carry no procedure code. The paper therefore reports costs by setting, age group and INA-CBG package, and the concentration of spending.

@@ -1,0 +1,840 @@
+# Results {#sec-results}
+
+## The served population at a glance {#sec-overview}
+
+**JKN served `r N$y24$text` patients with an oral or dental diagnosis in 2024. The patients' hospital claims carried a verified amount of IDR `r N$cost24_tn$text` trillion.** The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024 (@tbl-headline). Over the ten years, primary care alone served `r N$cov_fktp_only$text` of the patients, while hospitals served `r N$cov_hosp_any$text`. Of the patients, `r N$one_visit$text` made only one visit. The ratio of patients with pulp and periapical disease to patients with caries rose from `r N$ratio15$text` in 2015 to `r N$ratio24$text` in 2024. The costliest 10% of hospital patients carried `r N$par10$text` of the verified amount.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: one line for each research question. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 (weighted)", "Patients served in 2015 (weighted)", "Annual rate of patients served per 1,000 members, 2024 (base of the membership file)",
+                "Patients of the cohort, 2015 to 2024 (sample and weighted)", "Patients in primary care only, in both settings and in hospital only",
+                "Patients with one visit only in the ten years", "Patients with pulp and periapical disease per patient with caries, 2015 and 2024",
+                "Hospital visits that are outpatient visits (weighted)", "Hospital episodes treated in the district of residence",
+                "Verified amount of hospital claims, 2024 and 2015 to 2024", "Share of the amount carried by the costliest 10% of the hospital patients",
+                "Cumulative rate per 1,000 members, salaried segment against the subsidised segment of regional budgets",
+                "Population with an oral or dental problem and population that received professional care, 2018"),
+  Value = c(N$y24$text, N$y15$text, N$rate24$text, paste0(N$n_cohort$text, " and ", N$wt_cohort$text),
+            paste0(N$cov_fktp_only$text, ", ", N$cov_both$text, " and ", N$cov_fkrtl_only$text), N$one_visit$text, paste0(N$ratio15$text, " and ", N$ratio24$text),
+            N$out_share$text, N$res_same$text, paste0("IDR ", N$cost24_tn$text, " trillion and IDR ", N$cost_all_tn$text, " trillion"), N$par10$text,
+            paste0(N$seg_ppu$text, " against ", N$seg_apbd$text), paste0(N$rkd_problem$text, " and ", N$rkd_care$text)),
+  check.names = FALSE))
+```
+
+*Note.* The table counts unique patients within a year or within the cohort. The weight is PSTV15 and the amounts are nominal. The verified amount is the amount of hospital claims BPJS Kesehatan verified (FKL48). *Source:* BPJS Kesehatan, Sample Data, regular sample, 2015-2024; Riskesdas 2018; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and who and where are the patients? {#sec-rq1}
+
+### Patients served per year {#sec-rq1-trend}
+
+**The weighted number of patients served rose `r N$fold$text`-fold from 2015 to 2024, with a fall in 2020 and 2021.** The number reached `r N$y19$text` in 2019, fell by `r N$drop20$text` to `r N$y20$text` in 2020 and stood at `r N$y21$text` in 2021. The number then rose to `r N$y22$text` in 2022, `r N$y23$text` in 2023 and `r N$y24$text` in 2024 (@fig-a1 and @tbl-a1). In 2024, primary care served `r N$y24_fktp$text` patients and hospitals served `r N$y24_fkrtl$text`. Each setting counts patients served in both. The regular sample counts `r N$raw15$text` patients in 2015 and `r N$raw24$text` in 2024. The pattern agrees with H1. The sample cannot separate growth in JKN from growth in dental care because the sample uses one membership base for all years.
+
+```{r}
+#| label: fig-a1
+#| fig-cap: "**Patients served per year, in primary care and in hospital.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Dental Patients Served by JKN per Year (FKTP vs FKRTL). Reads A$prev_year. Writes tables/A1_prev_year.csv.
+py<-A$prev_year|>wcsv("A1_prev_year")
+pl<-py|>select(yr,`FKTP`=wt_fktp,`FKRTL`=wt_fkrtl)|>pivot_longer(-yr,names_to="setting",values_to="wt")
+ggplot(pl,aes(yr,wt,fill=setting))+geom_col(width=.7,position="dodge")+
+  geom_text(aes(label=SHORT()(wt)),position=position_dodge(width=.7),vjust=-.4,size=2.4,color=GREY)+
+  scale_fill_manual(values=c("FKTP"=NAVY,"FKRTL"=CORAL),name=NULL)+yrx()+
+  scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.10)))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Oral-Dental Patients Served by JKN per Year (FKTP vs FKRTL) · Unit: unique patients",
+       subtitle="Weighted unique patients. Services are dominated by FKTP. A 2020-2021 decline (pandemic restrictions), recovering 2022-2024.",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+**The annual rate of patients served rose from `r N$rate15$text` per 1,000 members in 2015 to `r N$rate24$text` in 2024, and the rate of the early years is understated.** The annual rate divides the weighted number of patients served in a year by the same base of `r N$wt_members$text` members in the whole sample. JKN had fewer members in 2015 than in 2024 (@fig-i0). The rate fell from `r N$rate19$text` in 2019 to `r N$rate20$text` in 2020 and `r N$rate21$text` in 2021, then rose to `r N$rate23$text` in 2023. The ten-year cumulative rate is `r N$cum_rate$text` per 1,000 members. The cumulative rate counts each patient once over ten years.
+
+```{r}
+#| label: fig-i0
+#| fig-cap: "**Annual rate of patients served per 1,000 members.** Unit: per 1,000 members/year. The base of members is the same in every year. The dashed line is the cumulative rate of the ten years. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5
+# Figure: Annual Rate of Oral-Dental Patients Served per 1,000 JKN Members. Reads A$annual_rate, A$rate_cumulative_per1000. Writes
+# tables/I0_annual_rate.csv.
+ar<-A$annual_rate|>wcsv("I0_annual_rate")
+ggplot(ar,aes(yr,rate_per1000))+geom_col(width=.7,fill=NAVY)+geom_text(aes(label=formatC(rate_per1000,format="f",digits=1)),vjust=-.4,size=2.8,color=GREY)+
+  geom_hline(yintercept=A$rate_cumulative_per1000,linetype="dashed",color=CORAL,linewidth=.7)+
+  annotate("text",x=2016,y=A$rate_cumulative_per1000,vjust=-.5,hjust=0,size=2.7,color=CORAL,
+    label=paste0("Cumulative 2015-2024 = ",formatC(A$rate_cumulative_per1000,format="f",digits=1),"/1,000"))+
+  yrx()+scale_y_continuous(limits=c(0,max(A$rate_cumulative_per1000,max(ar$rate_per1000))*1.12),expand=expansion(mult=c(0,.02)))+
+  labs(title="Annual Rate of Oral-Dental Patients Served per 1,000 JKN Members · Unit: per 1,000 members/year",
+       subtitle="Numerator = patients per year; denominator = the fixed 2024 member base. Dashed line = the 10-year cumulative rate (much higher, not annual).",x=NULL,y="per 1,000 (annual)",caption=CAP)+th()
+```
+
+
+**Primary care carried `r N$visit_fktp24$text` of the weighted visits in 2024, hospital outpatient care carried `r N$visit_out24$text` and admissions carried `r N$visit_inp24$text`.** From 2015 to 2024, primary care visits rose `r N$visit_fold_fktp$text`-fold (@fig-a2 and @tbl-a2). Hospital outpatient visits rose `r N$visit_fold_out$text`-fold and admissions rose `r N$visit_fold_inp$text`-fold.
+
+```{r}
+#| label: fig-a2
+#| fig-cap: "**Visits per year, by setting.** Unit: visits. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Volume of Oral-Dental Visits per Year by Setting. Reads A$util_year. Writes tables/A2_util_year.csv.
+uy<-A$util_year|>mutate(level_en=unname(LVL_EN[level]),level_en=factor(level_en,levels=c("FKTP (Primary)","FKRTL Outpatient","FKRTL Inpatient")))|>wcsv("A2_util_year")
+ggplot(uy,aes(yr,wt,fill=level_en))+geom_col(width=.7)+
+  scale_fill_manual(values=LVL_COLS,name=NULL)+yrx()+scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.08)))+
+  guides(fill=guide_legend(nrow=1))+
+  labs(title="Volume of Oral-Dental Visits per Year by Setting · Unit: visits",
+       subtitle="Weighted visits (not unique patients). FKTP dominates the entire volume.",x=NULL,y="Visits (weighted)",caption=CAP)+th()
+```
+
+
+### Age, sex and region of the patients {#sec-rq1-who}
+
+**Adults aged 18 to 44 years are `r N$age_1844$text` of the patients, children aged 5 to 11 years are `r N$age_511$text`, and women are `r N$female$text`.** Among patients, `r N$age_u18$text` are children below 18 years, while `r N$age_65$text` are adults aged 65 years or more (@fig-a3 and @tbl-a3). Among JKN members, children below 18 years make up `r N$mem_u18$text`, adults aged 65 years or more `r N$mem_65$text`, and women `r N$mem_female$text` (@tbl-l05). Compared with JKN members, patients are younger and women are over-represented. Primary care patients include more children than hospital patients, and `r N$fkrtl_1844$text` of hospital patients are aged 18 to 44 years.
+
+```{r}
+#| label: fig-a3
+#| fig-cap: "**Age-sex pyramid of oral-dental patients.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5.6
+# Figure: Age-Sex Pyramid of Oral-Dental Patients. Reads A$pyramid. Writes tables/A3_pyramid.csv.
+pyr<-A$pyramid|>mutate(sl=ifelse(sex==1,"Male","Female"),ws=ifelse(sex==1,-wt,wt))|>wcsv("A3_pyramid")
+ord<-pyr|>distinct(ageband)|>arrange(ageband)|>pull(ageband);pyr<-pyr|>mutate(ageband=factor(ageband,levels=ord));mx<-max(pyr$wt)
+ggplot(pyr,aes(ws,ageband,fill=sl))+geom_col(width=.85)+scale_fill_manual(values=c("Male"=INDIGO,"Female"=CORAL),name=NULL)+
+  scale_x_continuous(labels=function(x)SHORT()(abs(x)),limits=c(-mx,mx))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Age-Sex Pyramid of Oral-Dental Patients · Unit: unique patients",subtitle="Weighted unique patients. The burden is concentrated in the working ages; women predominate.",x="Patients (weighted)",y="Age group (5-year)",caption=CAP)+th()
+```
+
+
+```{r}
+#| label: tbl-l05
+#| tbl-cap: "Oral and dental patients in primary care and in hospital, against all JKN members. Unit: weighted % within column."
+# Table L0.5: Oral-Dental Patients vs General JKN Members (Table 1): the table as printed. Reads A$table1. Writes tables/F6_table1.csv.
+T1CHAR<-c("Perempuan (%)"="Female (%)","Usia 0-17 (%)"="Age 0-17 (%)","Usia 18-44 (%)"="Age 18-44 (%)","Usia 45-64 (%)"="Age 45-64 (%)","Usia 65+ (%)"="Age 65+ (%)","PBI/disubsidi (%)"="PBI/subsidised (%)","Perkotaan/Kota (%)"="Urban/City (%)")
+t1<-A$table1|>mutate(Karakteristik=unname(T1CHAR[Karakteristik]))|>
+  rename(`FKTP`=FKTP,`FKRTL`=FKRTL,`All dental patients`=`Semua pasien gigi`,`General JKN members`=`Peserta JKN umum`)|>wcsv("F6_table1")
+gt::gt(t1)|>gt::cols_label(Karakteristik="Characteristic")|>
+  gt::fmt_number(columns=where(is.numeric),decimals=1)|>gt::sub_missing(missing_text="-")|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data; dental patients K00-K14 (FKTP/FKRTL) vs all regular members; weighted % (PSTV15) within each column. Urban share unavailable for general members (different member-district denominator).
+
+
+**Java holds `r N$java_pts$text` of the patients against `r N$java_mem$text` of the members, and Maluku and Papua hold `r N$mal_pts$text` of the patients against `r N$mal_mem$text` of the members.** Patients are therefore more concentrated in Java than members. Among patients, `r N$sum_pts$text` live in Sumatra, `r N$sul_pts$text` in Sulawesi, `r N$kal_pts$text` in Kalimantan, and `r N$bali_pts$text` in Bali and Nusa Tenggara (@fig-a5). Together, West Java, East Java and Central Java account for `r N$top3_prov$text` of patients (@tbl-a5).
+
+```{r}
+#| label: fig-a5
+#| fig-cap: "**Patients served by island of residence.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure: Oral-Dental Patients Served by Island. Reads A$geo_island. Writes tables/A4_geo_island.csv.
+gi<-A$geo_island|>mutate(island_en=isl_en(island),island_en=fct_reorder(island_en,wt_pts))|>wcsv("A4_geo_island")
+ggplot(gi,aes(wt_pts,island_en,fill=island_en))+geom_col(width=.7)+geom_text(aes(label=paste0(fmt(wt_pts)," (",pc1(pct),")")),hjust=-.04,size=3,color=NAVY2)+
+  scale_fill_manual(values=ISL_COLS,guide="none")+scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.24)))+
+  labs(title="Oral-Dental Patients Served by Island · Unit: unique patients",subtitle="Weighted unique patients. Concentration on Java follows the distribution of JKN members.",x="Patients (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: tbl-a5
+#| tbl-cap: "15 provinces with the most oral-dental patients. Unit: unique patients (weighted)."
+# Table A.5: 15 Provinces with the Most Oral-Dental Patients: the table as printed. Reads A$geo_prov. Writes tables/A5_geo_prov.csv.
+gp<-A$geo_prov|>mutate(island=isl_en(island))|>select(Province=prov_name,Island=island,`Sample`=raw_pts,`Weighted`=wt_pts,`%`=pct)|>head(15)|>wcsv("A5_geo_prov")
+gt::gt(gp)|>
+  gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE)|>gt::data_color(columns=Weighted,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members.
+
+
+## RQ2: Where is dental care delivered, and how often do patients return? {#sec-rq2}
+
+### Primary care and hospital {#sec-rq2-coverage}
+
+**Primary care is the setting of dental care in JKN: `r N$cov_fktp_only$text` of the patients were served in primary care only, `r N$cov_both$text` in both settings and `r N$cov_fkrtl_only$text` in hospital only.** Overall, `r N$cov_touch$text` of patients had a primary care contact (@fig-b2 and @tbl-b2). The pattern agrees with H2. The gatekeeping exhibit counts patients in the sample and reports `r N$gate_touch$text` with a primary care contact and `r N$gate_bypass$text` without one (@fig-gate); the weighted shares above replace the exhibit shares. Hospital patients without a primary care record may have had contact in private practice or at a facility outside the sample.
+
+```{r}
+#| label: fig-b2
+#| fig-cap: "**Service coverage: where oral-dental patients are served.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Service Coverage: where oral-dental patients are served. Reads A$coverage. Writes tables/B2_coverage.csv.
+cov<-A$coverage|>filter(grpc!="Lainnya")|>mutate(grpc_en=unname(COV_EN[grpc]),grpc_en=fct_reorder(grpc_en,pct))|>wcsv("B2_coverage")
+ggplot(cov,aes(pct,grpc_en,fill=grpc_en))+geom_col(width=.6)+geom_text(aes(label=paste0(pc1(pct)," (",fmt(wt),")")),hjust=-.03,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("FKTP only"=NAVY,"FKTP + FKRTL"=INDIGO,"FKRTL only"=CORAL),guide="none")+
+  scale_x_continuous(expand=expansion(mult=c(0,.30)))+
+  labs(title="Service Coverage: where oral-dental patients are served · Unit: unique patients",subtitle="The majority are at FKTP only; referral to FKRTL is relatively small.",x="% of oral-dental patients",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-gate
+#| fig-cap: "**Patients with a primary care contact and patients served in hospital only, share of the patients of the sample.** Unit: share of the unique patients of the sample (not weighted). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure: Contact Rate & FKTP Gatekeeper Role for Oral-Dental Patients (B3, proxy). Reads A$b_gatekeeping. Writes tables/B3_gatekeeping.csv.
+gk<-data.frame(
+  Group=factor(c("Touched FKTP (gate active)","FKRTL only, no FKTP trace (bypass)"),levels=c("FKRTL only, no FKTP trace (bypass)","Touched FKTP (gate active)")),
+  pct=c(A$b_gatekeeping$pct_touched_fktp,A$b_gatekeeping$pct_fkrtl_only))|>wcsv("B3_gatekeeping")
+ggplot(gk,aes(pct,Group,fill=Group))+geom_col(width=.5)+geom_text(aes(label=pc1(pct)),hjust=-.05,size=3.2,color=NAVY2)+
+  scale_fill_manual(values=c("Touched FKTP (gate active)"=NAVY,"FKRTL only, no FKTP trace (bypass)"=CORAL),guide="none")+
+  scale_x_continuous(limits=c(0,100),expand=expansion(mult=c(0,.1)))+
+  labs(title="Contact Rate & FKTP Gatekeeper Role for Oral-Dental Patients (B3, proxy) · Unit: % unique patients (regular)",
+       subtitle="Gatekeeping proxy: share of dental patients with any FKTP contact vs those seen only at FKRTL (bypass/direct hospital).",x="% oral-dental patients (regular)",y=NULL,caption=CAP)+th()
+```
+
+
+### Diagnoses in primary care {#sec-rq2-dx}
+
+**Pulp and periapical disease is the most frequent diagnosis in primary care, ahead of caries.** Of weighted primary care visits, pulp and periapical disease accounts for `r N$k04_fktp$text`, caries (K02) for `r N$k02_fktp$text`, gingival and periodontal disease (K05) for `r N$k05_fktp$text`, and developmental disorders (K00) for `r N$k00_fktp$text` (@fig-b1 and @tbl-b1). The diagnosis mix is similar inside and outside Java, with pulp and periapical disease accounting for `r N$k04_java$text` of visits in Java and `r N$k04_off$text` outside Java (@fig-b3 and @tbl-b3).
+
+```{r}
+#| label: fig-b1
+#| fig-cap: "**Most frequent oral-dental diagnoses at FKTP.** Unit: visits. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5.2
+# Figure: Most Frequent Oral-Dental Diagnoses at FKTP. Reads A$fktp_dx_top. Writes tables/B1_fktp_dx.csv.
+fd<-A$fktp_dx_top|>filter(icd3!="")|>head(12)|>left_join(ICDLAB,by="icd3")|>mutate(lab=klab(icd3),lab=fct_reorder(lab,wt))|>wcsv("B1_fktp_dx")
+ggplot(fd,aes(wt,lab))+geom_col(width=.72,fill=NAVY)+geom_text(aes(label=fmt(wt)),hjust=-.04,size=2.8,color=NAVY2)+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.20)))+
+  labs(title="Most Frequent Oral-Dental Diagnoses at FKTP · Unit: visits",subtitle="Weighted visits. Pulp & periapical (K04) lead, above caries (K02).",x="Visits (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-b3
+#| fig-cap: "**Diagnoses in primary care, Java against the other islands.** Unit: visits. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.8
+# Figure: FKTP Diagnosis Composition: Java vs Off-Java. Reads A$fktp_dx_island. Writes tables/B3_fktp_dx_island.csv.
+fi<-A$fktp_dx_island|>filter(icd3 %in% c("K02","K04","K05","K01","K00","K12"))|>mutate(lab=klab(icd3),grp_en=ifelse(grp=="Jawa","Java","Off-Java"))|>wcsv("B3_fktp_dx_island")
+ggplot(fi,aes(reorder(lab,pct),pct,fill=grp_en))+geom_col(width=.7,position="dodge")+coord_flip()+
+  geom_text(aes(label=pc1(pct)),position=position_dodge(width=.7),hjust=-.1,size=2.5,color=NAVY2)+
+  scale_fill_manual(values=c("Java"=NAVY,"Off-Java"=AMBER),name=NULL)+scale_y_continuous(expand=expansion(mult=c(0,.15)))+
+  guides(fill=guide_legend(nrow=1))+
+  labs(title="FKTP Diagnosis Composition: Java vs Off-Java · Unit: visits",subtitle="% of FKTP visits within each region. Similar pattern; pulp & caries dominate in both regions.",x=NULL,y="% of FKTP visits (within region)",caption=CAP)+th()
+```
+
+
+### Visits per patient {#sec-rq2-visits}
+
+**Nearly half of the patients (`r N$one_visit$text`) made one visit in ten years, and `r N$six_plus$text` made six or more visits.** Of the patients, `r N$two_visit$text` made two visits, `r N$three_visit$text` made three visits and `r N$four5_visit$text` made four or five visits (@fig-b4 and @tbl-b4). A single visit marks episodic contact. Claims cannot show whether the visit resolved the problem or whether the patient sought care elsewhere.
+
+```{r}
+#| label: fig-b4
+#| fig-cap: "**Distribution of number of visits per oral-dental patient.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Distribution of Number of Visits per Oral-Dental Patient. Reads A$visits_per_pt. Writes tables/B4_visits_per_pt.csv.
+vp<-A$visits_per_pt|>mutate(nv_cat=factor(nv_cat,levels=c("1","2","3","4-5","6+")))|>wcsv("B4_visits_per_pt")
+ggplot(vp,aes(nv_cat,pct))+geom_col(width=.66,fill=INDIGO)+geom_text(aes(label=paste0(pc1(pct))),vjust=-.4,size=3,color=NAVY2)+
+  scale_y_continuous(expand=expansion(mult=c(0,.12)))+
+  labs(title="Distribution of Number of Visits per Oral-Dental Patient · Unit: unique patients",subtitle="Nearly half of patients visit only once, indicating episodic contact (not continuous care).",x="Number of visits",y="% of patients",caption=CAP)+th()
+```
+
+
+**Patients with embedded and impacted teeth return most often, and patients with a dental code only in the hospital secondary diagnosis return least often.** Among patients whose first recorded diagnosis is impaction (K01), `r N$vd_k01_1$text` made one visit and `r N$vd_k01_6$text` made six or more, with a mean of `r N$vd_k01_mean$text` visits. Among patients with pulp and periapical disease, `r N$vd_k04_1$text` made one visit and `r N$vd_k04_6$text` made six or more. Of patients with stomatitis, `r N$vd_k12_1$text` made one visit, as did `r N$vd_sdx_1$text` of patients with a dental code only in the secondary diagnosis (@fig-b5 and @tbl-b5). The one-visit share is lower among patients first seen from 2015 to 2021, at `r N$vd_k04_early$text` for patients with pulp and periapical disease, because patients first seen earlier had more time to return. @tbl-b6 breaks down each visit category by diagnosis.
+
+```{r}
+#| label: fig-b5
+#| fig-cap: "**Number of visits by the first recorded diagnosis.** Unit: % of patients within each diagnosis. The groups are ordered by the share of the patients with a single visit. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 6.4
+# Figure B.5: visit-count profile of each first recorded diagnosis (weighted % of its patients). Reads A$visits_dx (R/04_visits_by_diagnosis.R). Writes tables/B5_visits_by_diagnosis_fig.csv.
+vd <- A$visits_dx
+fg <- vd$profile |> select(group, all_of(VISIT_LEVELS)) |> pivot_longer(-group, names_to = "visits", values_to = "pct") |>
+  mutate(visits = factor(visits, levels = rev(VISIT_LEVELS)), group = factor(group, levels = rev(vd$profile$group))) |> wcsv("B5_visits_by_diagnosis_fig")
+VCOL <- setNames(arc_palette(CODE, "seq")[c(2, 3, 4, 5, 6)], VISIT_LEVELS)
+ggplot(fg, aes(pct, group, fill = visits)) + geom_col(width = .7) +
+  geom_text(aes(label = ifelse(pct >= 6, pc1(pct), ""), colour = visits %in% c("4-5", "6+"), group = visits), position = position_stack(vjust = .5), size = 3) +
+  scale_colour_manual(values = c("TRUE" = "white", "FALSE" = ARC_INK), guide = "none") +
+  scale_fill_manual(values = VCOL, breaks = VISIT_LEVELS, name = "Visits") + scale_x_continuous(expand = expansion(mult = c(0, .02))) +
+  guides(fill = guide_legend(nrow = 1, reverse = FALSE)) +
+  labs(title = "Number of Visits by First Recorded Diagnosis · Unit: % of patients within each diagnosis",
+       subtitle = "Diagnosis groups ordered by the share of patients with a single visit (top = least return). Weighted unique patients.",
+       x = "% of patients (weighted)", y = NULL, caption = CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-b5
+#| tbl-cap: "Number of visits by first recorded diagnosis. Unit: weighted % of the patients of each diagnosis."
+# Table B.5: number of visits by first recorded diagnosis (row shares). Reads A$visits_dx. Writes tables/B5_visits_by_diagnosis.csv.
+b5 <- vd$profile |> transmute(`First recorded diagnosis` = group, `Patients (sample)` = patients_n, `Patients (weighted)` = patients_wt,
+  `1 visit (%)` = `1`, `2 visits (%)` = `2`, `3 visits (%)` = `3`, `4-5 visits (%)` = `4-5`, `6+ visits (%)` = `6+`,
+  `Mean visits` = mean_visits, `1 visit, first seen 2015-2021 (%)` = one_visit_early) |> wcsv("B5_visits_by_diagnosis")
+gt::gt(b5)  |>
+  gt::fmt_number(columns = 2:3, decimals = 0, use_seps = TRUE) |> gt::fmt_number(columns = c(4:8, 10), decimals = 1) |> gt::fmt_number(columns = 9, decimals = 2)  |> gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members.
+
+
+## RQ3: Which conditions bring patients to care, and does care arrive late? {#sec-rq3}
+
+**Pulp and periapical disease is the most common condition of the patients (`r N$c_k04$text`), and caries comes second (`r N$c_k02$text`).** Of the patients, `r N$c_k05$text` have gingival and periodontal disease, `r N$c_k00$text` developmental disorders, `r N$c_k12$text` stomatitis and `r N$c_k01$text` impaction (@fig-c1 and @tbl-c1). Patients can have several conditions, so the shares add to more than 100%.
+
+```{r}
+#| label: fig-c1
+#| fig-cap: "**Oral-dental condition spectrum among JKN patients.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Dental Condition Spectrum among JKN Patients. Reads A$cond_mix. Writes tables/C1_cond_mix.csv.
+cm<-A$cond_mix|>mutate(kondisi_en=condmix_en(kondisi),kondisi_en=fct_reorder(kondisi_en,pct))|>wcsv("C1_cond_mix")
+ggplot(cm,aes(pct,kondisi_en))+geom_col(width=.7,fill=CORAL)+geom_text(aes(label=paste0(pc1(pct)," (",fmt(wt_pts),")")),hjust=-.03,size=2.9,color=NAVY2)+
+  scale_x_continuous(expand=expansion(mult=c(0,.28)))+
+  labs(title="Oral-Dental Condition Spectrum among JKN Patients · Unit: unique patients",subtitle="% of oral-dental patients with the related condition (parentheses = weighted patients). Pulp above caries.",x="% of oral-dental patients",y=NULL,caption=CAP)+th()
+```
+
+
+**The ratio of patients with pulp and periapical disease to patients with caries rose every year, from `r N$ratio15$text` in 2015 to `r N$ratio24$text` in 2024.** In 2024, `r N$pulp24$text` patients had pulp and periapical disease, while `r N$car24$text` patients had caries (@fig-c2 and @tbl-c2). The rise agrees with H3: the number of patients served with pulp or periapical disease grew faster than the number served with caries. The ratio is a proxy because claims do not show whether a patient's pulp disease followed untreated caries.
+
+```{r}
+#| label: fig-c2
+#| fig-cap: "**Ratio of patients with pulpitis (K04) to patients with caries (K02), by year.** Unit: patient ratio. K04 is the group of the diseases of the pulp and the periapical tissues. The ratio is a proxy for late care. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure: Ratio of Pulpitis (K04) to Caries (K02) Patients per Year. Reads A$latecare_year. Writes tables/C2_latecare_year.csv.
+lc<-A$latecare_year|>wcsv("C2_latecare_year")
+ggplot(lc,aes(yr,ratio_pulp_caries))+geom_line(color=CORAL,linewidth=1.1)+geom_point(color=CORAL,size=2.4)+
+  geom_text(aes(label=formatC(ratio_pulp_caries,format="f",digits=2)),vjust=-.9,size=2.7,color=NAVY2)+
+  yrx()+scale_y_continuous(limits=c(0,max(lc$ratio_pulp_caries)*1.18),expand=expansion(mult=c(0,.02)))+
+  labs(title="Ratio of Pulpitis (K04) to Caries (K02) Patients per Year · Unit: patient ratio",subtitle="Ratio >1 = more patients present with pulp complications than with early caries (a late-care proxy). The ratio is rising.",x=NULL,y="Pulpitis / Caries ratio",caption=CAP)+th()
+```
+
+
+**All conditions fell in 2020 and rose again from 2022, and impaction rose most.** From 2015 to 2024, the number of patients with impaction rose `r N$imp_fold$text`-fold, the number with pulp and periapical disease rose `r N$pulp_fold$text`-fold, and the number with caries rose `r N$car_fold$text`-fold (@fig-c3 and @tbl-c3).
+
+```{r}
+#| label: fig-c3
+#| fig-cap: "**Patients by condition and year.** Unit: unique patients per year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5
+# Figure: Patient Trend by Oral-Dental Condition, 2015-2024. Reads A$cond_year. Writes tables/C3_cond_year.csv.
+cy<-A$cond_year|>pivot_longer(-yr,names_to="kondisi",values_to="wt")|>mutate(kondisi=factor(kondisi,levels=c("pulpa","karies","periodontal","perkembangan","stomatitis","impaksi")))|>wcsv("C3_cond_year")
+ggplot(cy,aes(yr,wt,color=kondisi))+geom_line(linewidth=1)+geom_point(size=1.6)+
+  scale_color_manual(values=COND_COLS,name=NULL,labels=function(x)recode(x,!!!COND_LAB))+yrx()+
+  scale_y_continuous(labels=SHORT(),limits=c(0,NA),expand=expansion(mult=c(0,.06)))+guides(color=guide_legend(nrow=2))+
+  labs(title="Patient Trend by Oral-Dental Condition, 2015-2024 · Unit: unique patients (per year)",subtitle="Pulp grows fastest; all conditions fell in 2020-2021 (pandemic) then recovered.",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+**The conditions differ by age: developmental disorders dominate in children, and periodontal disease rises with age.** Developmental disorders (K00) affect `r N$dev_511$text` of patients aged 5 to 11 years, against `r N$dev_1844$text` of patients aged 18 to 44 years (@fig-c4 and @tbl-c4). Gingival and periodontal disease affects `r N$per_04$text` of children aged 0 to 4 years, `r N$per_1844$text` of adults aged 18 to 44 years and `r N$per_65$text` of adults aged 65 years or more. Among patients aged 18 to 44 years, `r N$imp_1844$text` have impaction.
+
+```{r}
+#| label: fig-c4
+#| fig-cap: "**Oral-dental conditions by age group.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Dental Conditions by Age Group. Reads A$cond_age. Writes tables/C4_cond_age.csv.
+ca<-A$cond_age|>select(age_kat,Karies,Pulpa,Periodontal,Impaksi,Perkembangan)|>pivot_longer(-age_kat,names_to="kondisi",values_to="wt")|>mutate(kondisi=recode(kondisi,Karies="Caries",Pulpa="Pulp",Impaksi="Impaction",Perkembangan="Developmental"))|>wcsv("C4_cond_age")
+ggplot(ca,aes(age_kat,wt,fill=kondisi))+geom_col(width=.72,position="dodge")+
+  scale_fill_manual(values=COND_COLS,name=NULL)+scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.06)))+
+  guides(fill=guide_legend(nrow=1))+
+  labs(title="Oral-Dental Conditions by Age Group · Unit: unique patients",subtitle="Caries & developmental disorders stand out in children; pulp & periodontal in adults-older adults.",x="Age group",y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+**Women are `r N$female$text` of the patients, and a larger share of women than men has each of the four main conditions.** Pulp and periapical disease affects `r N$pulp_f$text` of women and `r N$pulp_m$text` of men, while impaction affects `r N$imp_f$text` of women and `r N$imp_m$text` of men (@fig-c5 and @tbl-c5).
+
+```{r}
+#| label: fig-c5
+#| fig-cap: "**Oral-dental conditions by sex.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Dental Conditions by Sex. Reads A$cond_sex. Writes tables/C5_cond_sex.csv.
+cs<-A$cond_sex|>mutate(sl_en=recode(sl,"Laki-laki"="Male","Perempuan"="Female"))|>select(sl_en,Karies,Pulpa,Periodontal,Impaksi)|>pivot_longer(-sl_en,names_to="kondisi",values_to="wt")|>mutate(kondisi=recode(kondisi,Karies="Caries",Pulpa="Pulp",Impaksi="Impaction"))|>wcsv("C5_cond_sex")
+ggplot(cs,aes(kondisi,wt,fill=sl_en))+geom_col(width=.7,position="dodge")+
+  geom_text(aes(label=SHORT()(wt)),position=position_dodge(width=.7),vjust=-.4,size=2.4,color=GREY)+
+  scale_fill_manual(values=c("Male"=INDIGO,"Female"=CORAL),name=NULL)+scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.12)))+
+  guides(fill=guide_legend(nrow=1))+
+  labs(title="Oral-Dental Conditions by Sex · Unit: unique patients",subtitle="Women are consistently served more across all conditions.",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+## RQ4: What does hospital care consist of, and how do patients reach the hospital? {#sec-rq4}
+
+### Setting and diagnoses {#sec-rq4-setting}
+
+**Hospital care for oral and dental diagnoses is mostly outpatient care: `r N$out_share$text` of the weighted hospital visits are outpatient visits, and `r N$inp_share$text` are admissions.** The sample contains `r N$hosp_out_raw$text` outpatient claims and `r N$hosp_inp_raw$text` admissions (@fig-d1 and @tbl-d1). The pattern agrees with H4. Pulp and periapical disease is the diagnosis for `r N$k04_hosp$text` of hospital visits in the sample, impaction for `r N$k01_hosp$text` and caries for `r N$k02_hosp$text`, while check-up code Z09 accounts for `r N$z09_hosp$text` of visits because patients have a dental code only in a secondary diagnosis (@fig-d2 and @tbl-d2).
+
+```{r}
+#| label: fig-d1
+#| fig-cap: "**Hospital visits by setting.** Unit: visits. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: FKRTL Oral-Dental Services by Setting. Reads A$fkrtl_setting. Writes tables/D1_setting.csv.
+fs<-A$fkrtl_setting|>mutate(pct=round(100*wt/sum(wt),1),setting_en=unname(SET_EN[setting]),setting_en=fct_reorder(setting_en,wt))|>wcsv("D1_setting")
+ggplot(fs,aes(wt,setting_en,fill=setting_en))+geom_col(width=.55)+geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct),")")),hjust=-.03,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("Outpatient"=INDIGO,"Inpatient"=CORAL),guide="none")+scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.30)))+
+  labs(title="FKRTL Oral-Dental Services by Setting · Unit: visits",subtitle="Mostly outpatient; inpatient marks surgical/severe cases.",x="Visits (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-d2
+#| fig-cap: "**Most frequent oral-dental diagnoses at FKRTL.** Unit: visits. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5.2
+# Figure: Most Frequent Oral-Dental Diagnoses at FKRTL. Reads A$fkrtl_dx_top. Writes tables/D2_fkrtl_dx.csv.
+fx<-A$fkrtl_dx_top|>filter(icd3!="")|>head(12)|>mutate(lab=klab(icd3),lab=fct_reorder(lab,wt))|>wcsv("D2_fkrtl_dx")
+ggplot(fx,aes(wt,lab))+geom_col(width=.72,fill=INDIGO)+geom_text(aes(label=fmt(wt)),hjust=-.04,size=2.8,color=NAVY2)+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.20)))+
+  labs(title="Most Frequent Oral-Dental Diagnoses at FKRTL · Unit: visits",subtitle="Impaction (K01) & dentofacial anomalies = oral-surgery procedures referred to hospital.",x="Visits (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+**Impaction and admissions mark the burden of oral surgery, and the burden rose faster than the number of patients after 2021.** Over the ten years, `r N$imp_pts$text` patients had impaction, `r N$adm_pts$text` were admitted with a dental code and `r N$jaw_pts$text` had a jaw disease (@fig-d3 and @tbl-d3). The number of patients with impaction rose `r N$imp_rise21$text`-fold from `r N$imp21$text` in 2021 to `r N$imp24$text` in 2024, while the total number of patients rose `r N$all_rise21$text`-fold. Admissions rose from `r N$adm15$text` in 2015 to `r N$adm24$text` in 2024 (@fig-d4 and @tbl-d4). The rise after 2021 may follow deferred care during the pandemic, but claims cannot confirm deferred care as the explanation. The figures serve as a proxy because claims carry no procedure code.
+
+```{r}
+#| label: fig-d3
+#| fig-cap: "**Proxy for oral-surgery / severe-case burden.** Unit: unique patients. The proxy counts patients with impaction (K01), patients with an admission and patients with a jaw disease (K10); a patient can be in more than one group. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Proxy for Oral-Surgery / Severe-Case Burden. Reads A$extraction_proxy. Writes tables/D3_extraction_proxy.csv.
+ep<-A$extraction_proxy
+prox<-data.frame(kategori=c("Pulp/periapical patients (K04)","Impaction patients (K01, surgery proxy)","Dental inpatient patients","Jaw disease patients (K10)"),
+  wt=c(ep$pulpa_wt,ep$impaksi_wt,ep$inap_wt,ep$rahang_wt))|>mutate(pct_total=round(100*wt/ep$total_wt,1),kategori=fct_reorder(kategori,wt))|>wcsv("D3_extraction_proxy")
+ggplot(prox,aes(wt,kategori))+geom_col(width=.6,fill=CORAL)+geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct_total),")")),hjust=-.03,size=2.9,color=NAVY2)+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.30)))+
+  labs(title="Proxy for Oral-Surgery / Severe-Case Burden · Unit: unique patients",subtitle="% of all oral-dental patients. Impaction & inpatient = invasive procedures marking severe/late cases.",x="Patients (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-d4
+#| fig-cap: "**Oral-surgery proxy trend per year.** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Surgery Proxy Trend per Year. Reads A$extraction_year. Writes tables/D4_extraction_year.csv.
+ey<-A$extraction_year|>pivot_longer(-yr,names_to="k",values_to="wt")|>mutate(k=recode(k,impaksi_wt="Impaction (K01)",inap_wt="Dental inpatient"))|>wcsv("D4_extraction_year")
+ggplot(ey,aes(yr,wt,fill=k))+geom_col(width=.7,position="dodge")+
+  scale_fill_manual(values=c("Impaction (K01)"=CORAL,"Dental inpatient"=PLUM),name=NULL)+yrx()+
+  scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.08)))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Oral-Surgery Proxy Trend per Year · Unit: unique patients",subtitle="Impaction patients rise sharply post-pandemic (accumulation of deferred cases).",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+### Referral from primary care {#sec-rq4-referral}
+
+**Most hospital outpatient visits arrive with a referral link from 2019, and admissions rarely do.** The share with a referral link for outpatient visits was `r N$gate18$text` in 2018, `r N$gate19$text` in 2019 and `r N$gate23$text` in 2023, while the share for admissions was `r N$gate_inp18$text` in 2018 and `r N$gate_inp23$text` in 2023 (@fig-d5 and @tbl-d5). The referral link field is filled only from 2018 to 2023. The low value in 2018 may reflect the field's introduction. The gate from primary care to hospital is visible in the elective pathway and not in the acute pathway.
+
+```{r}
+#| label: fig-d5
+#| fig-cap: "**Hospital outpatient visits and admissions with a recorded referral link from primary care.** Unit: share of the hospital episodes of the setting. The link is filled only from 2018 to 2023. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5.2
+# Figure: Oral-Dental FKRTL Visits with a Recorded Referral Link (FKP02, FKTP->FKRTL gate, proxy). Reads A$ref_gate. Writes tables/D1_ref_gate.csv.
+rg<-A$ref_gate|>filter(lvl!="fktp",!is.na(pct_gate))|>mutate(lvl=recode(lvl,fkrtl_out="Outpatient (RJTL)",fkrtl_inp="Inpatient (RITL)"))|>wcsv("D1_ref_gate")
+ggplot(rg,aes(yr,pct_gate,color=lvl,group=lvl))+geom_line(linewidth=1)+geom_point(size=2)+geom_text(aes(label=formatC(pct_gate,format="f",digits=1)),vjust=-.7,size=2.7,color=NAVY2)+
+  scale_color_manual(values=c("Outpatient (RJTL)"=NAVY,"Inpatient (RITL)"=CORAL),name=NULL)+yrx()+scale_y_continuous(limits=c(0,100),expand=expansion(mult=c(0,.08)))+
+  labs(title="Oral-Dental FKRTL Visits with a Recorded Referral Link (FKP02, FKTP->FKRTL gate, proxy)",subtitle="% of FKRTL episodes with an FKP02 referral number. Outpatient care mostly passes the referral gate; inpatient is usually direct/emergency admission.",x=NULL,y="% with a referral link",caption=CAP)+th()
+```
+
+
+**Primary clinics and Puskesmas refer most patients: primary clinics (Klinik Pratama) refer `r N$ref_klinik$text` of the episodes, Puskesmas `r N$ref_pusk$text`, hospitals `r N$ref_hosp$text` and general practitioners `r N$ref_gp$text`.** Other facilities refer `r N$ref_other$text` of the episodes (@fig-d6 and @tbl-d6). The listed referrers confirm the role of primary care as the gate to hospital care in H4.
+
+```{r}
+#| label: fig-d6
+#| fig-cap: "**Type of the facility that referred the hospital episode.** Unit: share of the hospital episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Referring Facility Type for Oral-Dental FKRTL Visits (FKL28). Reads A$ref_type. Writes tables/D2_ref_type.csv.
+rt2<-A$ref_type|>filter(pct>=0.2)|>mutate(referrer=refen(referrer),referrer=fct_reorder(referrer,raw))|>wcsv("D2_ref_type")
+ggplot(rt2,aes(raw,referrer,fill=raw))+geom_col(width=.7)+scale_fill_gradientn(colours=arc_palette(CODE,"seq")[3:7],guide="none")+geom_text(aes(label=paste0(fmt(raw)," (",pc1(pct),")")),hjust=-.03,size=2.7,color=NAVY2)+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.28)))+
+  labs(title="Referring Facility Type for Oral-Dental FKRTL Visits (FKL28)",subtitle="Sample FKRTL episodes. Primary clinics and Puskesmas (FKTP) refer the majority, consistent with the primary-care gatekeeper role.",x="Episodes (sample)",y=NULL,caption=CAP)+th()
+```
+
+
+**Referrals stay close to home: `r N$ref_same$text` of the referrals go to a facility in the same district, `r N$ref_crosskab$text` to another district of the province and `r N$ref_crossprov$text` to another province** (@fig-d7 and @tbl-d7). The local pattern may reflect uneven hospital capacity, but the claims cannot measure capacity.
+
+```{r}
+#| label: fig-d7
+#| fig-cap: "**Referral geography: referring against serving facility.** Unit: share of the hospital episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure: Oral-Dental Referral Geography: Referring vs Serving Facility (proxy). Reads A$ref_geo. Writes tables/D3_ref_geo.csv.
+rgeo<-data.frame(Flow=factor(c("Within same district","Cross-district (same province)","Cross-province"),levels=c("Cross-province","Cross-district (same province)","Within same district")),
+  pct=c(A$ref_geo$pct_same_kab,A$ref_geo$pct_cross_kab,A$ref_geo$pct_cross_prov))|>wcsv("D3_ref_geo")
+ggplot(rgeo,aes(pct,Flow,fill=Flow))+geom_col(width=.62)+geom_text(aes(label=pc1(pct)),hjust=-.05,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("Within same district"=NAVY,"Cross-district (same province)"=AMBER,"Cross-province"=CORAL),guide="none")+scale_x_continuous(limits=c(0,100),expand=expansion(mult=c(0,.12)))+
+  labs(title="Oral-Dental Referral Geography: Referring vs Serving Facility (proxy)",subtitle="% of FKRTL episodes with a recorded referrer. Referring district (FKL25/26) vs serving-facility district (FKL05/06).",x="% FKRTL episodes",y=NULL,caption=CAP)+th()
+```
+
+
+## RQ5: How close to home are patients treated, and where are services scarce? {#sec-rq5}
+
+**Most hospital episodes are treated in the patient's district of residence: `r N$res_same$text` of the episodes, against `r N$res_crosskab$text` in another district of the same province and `r N$res_crossprov$text` outside the province.** The distribution agrees with H5 (@fig-e1 and @tbl-e1). A separate extraction from the claims uses the same case definition and gives `r N$isl_nat_same$text`, `r N$isl_nat_crosskab$text` and `r N$isl_nat_crossprov$text`, within about one percentage point of the table values. The separate extraction breaks down the results by island of residence.
+
+```{r}
+#| label: fig-e1
+#| fig-cap: "**Patient residence against the district of the serving hospital.** Unit: % FKRTL episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure: Patient Residence vs Serving-Facility District, Oral-Dental. Reads A$geo_resfac. Writes tables/E1_geo_resfac.csv.
+erf<-data.frame(Flow=factor(c("Treated in residence district","Cross-district (same province)","Cross-province"),levels=c("Cross-province","Cross-district (same province)","Treated in residence district")),
+  pct=c(A$geo_resfac$pct_same_kab,A$geo_resfac$pct_cross_kab,A$geo_resfac$pct_cross_prov))|>wcsv("E1_geo_resfac")
+ggplot(erf,aes(pct,Flow,fill=Flow))+geom_col(width=.62)+geom_text(aes(label=pc1(pct)),hjust=-.05,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("Treated in residence district"=NAVY,"Cross-district (same province)"=AMBER,"Cross-province"=CORAL),guide="none")+scale_x_continuous(limits=c(0,100),expand=expansion(mult=c(0,.12)))+
+  labs(title="Patient Residence vs Serving-Facility District, Oral-Dental · Unit: % FKRTL episodes",subtitle="Serving-facility district (FKL05/06) vs member residence district (PSTV09/10).",x="% FKRTL episodes",y=NULL,caption=CAP)+th()
+```
+
+
+**The share treated in the district of residence is lowest among Java residents (`r N$isl_java_same$text`) and highest among Kalimantan residents (`r N$isl_kal_same$text`), and Maluku and Papua residents leave the province most often.** In the separate extraction, `r N$isl_mal_prov$text` of episodes for Maluku and Papua residents were treated outside the province, against `r N$isl_java_prov$text` for Java residents (@fig-resfac-island). The cross-province table gives `r N$cp_mal$text` for Maluku and Papua and `r N$cp_java$text` for Java (@fig-e2 and @tbl-e2).
+
+```{r}
+#| label: fig-resfac-island
+#| fig-cap: "**Patient residence against the district of the serving hospital, by island of residence.** Unit: % FKRTL episodes. The values come from a separate extraction with the same case definition. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 6.4
+# Figure: Patient Residence vs Serving-Facility District, by Island. Reads A$geo_resfac, data/dental_jkn_geo_resfac_island.rds.
+## Companion to E1 above: the SAME residence-vs-serving-facility classification (same district /
+## cross-district same province / cross-province), stratified by the patient's RESIDENCE island.
+## The E1 national object (`A$geo_resfac`) is not in the current aggregates bundle - the script
+## that built it was lost - so this reads a standalone, durably-saved extraction
+## (R/sql_engine/extract_geo_resfac_island.R) that recomputes it from source (same case
+## definition and fields as this report's own methodology, see the README) and was validated
+## against E1's own rendered national totals (68.1/23.2/8.6 vs the original 69.2/23.0/7.9, within
+## ~1pp on every category) before being trusted for this new stratification.
+rfi<-readRDS("data/dental_jkn_geo_resfac_island.rds")
+rfi$island<-isl_en(rfi$island)
+rfi<-rfi|>mutate(Flow=case_when(
+  cat=="same_kab"~"Treated in residence district",
+  cat=="cross_kab"~"Cross-district (same province)",
+  cat=="cross_prov"~"Cross-province"))
+rfi$Flow<-factor(rfi$Flow,levels=c("Cross-province","Cross-district (same province)","Treated in residence district"))
+same_ord<-rfi|>filter(cat=="same_kab")|>arrange(pct)|>pull(island)
+rfi$island<-factor(rfi$island,levels=same_ord)
+FLOWCOL<-c("Treated in residence district"=NAVY,"Cross-district (same province)"=TEAL,"Cross-province"=GOLD)
+ggplot(rfi,aes(pct,island,fill=Flow))+geom_col(width=.72,position="dodge")+
+  geom_text(aes(label=pc1(pct)),position=position_dodge(width=.72),hjust=-.08,size=2.6,color=ARC_INK)+
+  scale_fill_manual(values=FLOWCOL,name=NULL,breaks=c("Treated in residence district","Cross-district (same province)","Cross-province"))+
+  scale_x_continuous(limits=c(0,100),expand=expansion(mult=c(0,.16)))+
+  guides(fill=guide_legend(nrow=1))+
+  labs(title="Patient Residence vs Serving-Facility District, by Island · Unit: % FKRTL episodes",
+       subtitle="Serving-facility district (FKL05/06) vs member residence district (PSTV09/10), residents grouped by island.",
+       x="% FKRTL episodes",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-e2
+#| fig-cap: "**Oral-dental out-of-province service seeking, by residence island.** Unit: % FKRTL episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Oral-Dental Out-of-Province Service Seeking, by Residence Island. Reads A$geo_outdistrict. Writes tables/E2_geo_outdist.csv.
+eod<-A$geo_outdistrict|>filter(!is.na(island))|>mutate(island=isl_en(island),island=fct_reorder(island,pct_cross_prov))|>wcsv("E2_geo_outdist")
+ggplot(eod,aes(pct_cross_prov,island,fill=island))+geom_col(width=.7)+geom_text(aes(label=pc1(pct_cross_prov)),hjust=-.06,size=3,color=NAVY2)+
+  scale_fill_manual(values=ISL_COLS,guide="none")+scale_x_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.16)))+
+  labs(title="Oral-Dental Out-of-Province Service Seeking, by Residence Island · Unit: % FKRTL episodes",subtitle="% of FKRTL episodes served in a province other than residence. The eastern region (Maluku-Papua) leaves province most, a signal of local capacity gaps.",x="% episodes served cross-province",y=NULL,caption=CAP)+th()
+```
+
+
+**Dental service deserts lie in the east of the country: Papua has `r N$des_papua$text` patients per 1,000 members against `r N$des_best$text` per 1,000 in the province with the highest rate.** Five of the six provinces with the lowest rate are in Maluku, Papua and Nusa Tenggara: Papua, Maluku, East Nusa Tenggara, West Papua and North Maluku (@fig-e3 and @tbl-e3). Comparing the cumulative rate over ten years across provinces shows the direction of the inequality.
+
+```{r}
+#| label: fig-e3
+#| fig-cap: "**The 12 provinces with the lowest rate of patients served.** Unit: patients / 1,000 provincial JKN members. The rate is the cumulative rate of the ten years. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 5.8
+# Figure: Oral-Dental Service Deserts: 12 Provinces with the Lowest Served Rate. Reads A$service_deserts. Writes tables/E3_deserts.csv.
+ed<-A$service_deserts|>filter(!is.na(prov_name)&!is.na(per_1000)&per_1000>0)|>arrange(per_1000)|>head(12)|>mutate(island=isl_en(island),prov_name=fct_reorder(prov_name,-per_1000))|>wcsv("E3_deserts")
+ggplot(ed,aes(per_1000,prov_name,fill=per_1000))+geom_col(width=.72)+scale_fill_gradientn(colours=rev(arc_palette(CODE,"seq")[3:7]),guide="none")+geom_text(aes(label=paste0(formatC(per_1000,format="f",digits=1)," (",formatC(ratio_vs_best,format="f",digits=1),"x)")),hjust=-.04,size=2.7,color=NAVY2)+
+  scale_x_continuous(expand=expansion(mult=c(0,.3)))+
+  labs(title="Oral-Dental Service Deserts: 12 Provinces with the Lowest Served Rate · Unit: patients / 1,000 provincial JKN members",subtitle="Dental patients served per 1,000 provincial JKN members (general-member denominator). Brackets = ratio to the best province. The east lags most.",x="Dental patients served per 1,000 provincial JKN members",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: tbl-e3
+#| tbl-cap: "Oral-dental service deserts (12 lowest provinces). Unit: patients / provincial JKN members."
+# Table E.3: Oral-Dental Service Deserts (12 lowest provinces): the table as printed. Reads A$service_deserts. Writes tables/E3_deserts_tab.csv.
+edt<-A$service_deserts|>filter(!is.na(prov_name)&!is.na(per_1000)&per_1000>0)|>arrange(per_1000)|>head(12)|>mutate(island=isl_en(island))|>select(`Province`=prov_name,`Island`=island,`Served (weighted)`=served_wt,`JKN members (weighted)`=member_wt,`per 1,000`=per_1000,`Ratio vs best`=ratio_vs_best)|>wcsv("E3_deserts_tab")
+gt::gt(edt)|>gt::fmt_number(columns=c(3,4),decimals=0,use_seps=TRUE)|>gt::fmt_number(columns=c(5,6),decimals=1)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data. Denominator = general provincial JKN members (genm). Ratio = highest provincial rate / provincial rate.
+
+
+## RQ6: What does JKN spend on hospital care, on what and on whom? {#sec-rq6}
+
+**The verified amount of hospital claims rose from IDR `r N$cost15_tn$text` trillion in 2015 to IDR `r N$cost24_tn$text` trillion in 2024, a `r N$cost_fold$text`-fold rise. The total for the ten years is IDR `r N$cost_all_tn$text` trillion.** The verified amount fell to IDR `r N$cost20_tn$text` trillion in 2020, then rose each year (@fig-h1 and @tbl-h1). Before weighting, the amount in the sample was IDR `r N$cost24_raw$text` billion in 2024. The verified amount covers only hospital claims because primary care is paid by capitation, so total JKN spending on dental care is larger.
+
+```{r}
+#| label: fig-h1
+#| fig-cap: "**Verified amount of hospital claims per year.** Unit: trillion rupiah, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; cost is the verified amount (FKL48)."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: JKN FKRTL Spending on Oral-Dental Services per Year. Reads A$cost_year. Writes tables/H1_cost_year.csv.
+cyr<-A$cost_year|>mutate(tril=total_bil_idr/1000)|>wcsv("H1_cost_year")
+ggplot(cyr,aes(yr,tril))+geom_col(width=.7,fill=AMBER)+geom_text(aes(label=formatC(tril,format="f",digits=2)),vjust=-.5,size=2.7,color=NAVY2)+
+  yrx()+scale_y_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.12)))+
+  labs(title="JKN FKRTL Spending on Oral-Dental Services per Year · Unit: Trillion Rupiah",subtitle="FKL48 (verified amount) x PSTV15 weight (national projection); raw in-sample values in the table. FKTP is capitated and does not appear as per-claim cost.",x=NULL,y="Trillion Rp",caption=CAPC)+th()
+```
+
+
+**Admissions are `r N$adm_claim_share$text` of the claims of the sample with an amount but carry `r N$adm_amt_share$text` of the weighted amount.** The mean verified amount per admission, IDR `r N$adm_mean$text`, is `r N$adm_ratio$text` times the mean of IDR `r N$out_mean$text` per outpatient claim (@fig-h2 and @tbl-h2). The pattern agrees with H6.
+
+```{r}
+#| label: fig-h2
+#| fig-cap: "**FKRTL oral-dental spending by setting.** Unit: billion rupiah. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; cost is the verified amount (FKL48)."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: FKRTL Oral-Dental Spending by Setting. Reads A$cost_setting. Writes tables/H2_cost_setting.csv.
+csg<-A$cost_setting|>mutate(tril=round(total_bil/1000,2),setting_en=unname(SET_EN[setting]),setting_en=fct_reorder(setting_en,total_bil))|>wcsv("H2_cost_setting")
+ggplot(csg,aes(total_bil,setting_en,fill=setting_en))+geom_col(width=.55)+geom_text(aes(label=paste0(formatC(tril,format="f",digits=2)," T")),hjust=-.05,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("Outpatient"=INDIGO,"Inpatient"=CORAL),guide="none")+scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.25)))+
+  labs(title="FKRTL Oral-Dental Spending by Setting · Unit: billion Rupiah",subtitle="Inpatient is expensive per case despite small volume.",x="Total (billion Rp)",y=NULL,caption=CAPC)+th()
+```
+
+
+**The mean verified amount of a claim is similar across age groups.** Across the four age groups, the mean ranges from IDR `r N$age_cost_min$text` to IDR `r N$age_cost_max$text` (@fig-h3 and @tbl-h3). The figure gives the weighted mean amount per claim, not the cost per person.
+
+```{r}
+#| label: fig-h3
+#| fig-cap: "**Mean verified amount of a hospital claim by age group.** Unit: rupiah per claim, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; cost is the verified amount (FKL48)."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure: FKRTL Oral-Dental Cost per Weighted Patient by Age. Reads A$cost_age. Writes tables/H3_cost_age.csv.
+cpa<-A$cost_age|>mutate(ageband=factor(ageband,levels=c("0-17","18-44","45-64","65+")))|>wcsv("H3_cost_age")
+ggplot(cpa,aes(ageband,cost_percapita))+geom_col(width=.62,fill=AMBER)+geom_text(aes(label=paste0("Rp ",fmt(cost_percapita))),vjust=-.4,size=2.8,color=NAVY2)+
+  scale_y_continuous(labels=SHORT(),limits=c(0,NA),expand=expansion(mult=c(0,.12)))+
+  labs(title="FKRTL Oral-Dental Cost per Weighted Patient by Age · Unit: Rupiah per patient",subtitle="Per-capita cost is relatively even across ages; older adults (65+) slightly highest.",x="Age group",y="Rp per patient",caption=CAPC)+th()
+```
+
+
+**Dental procedures are the largest group of claims, with `r N$cbg_proc_claims$text` claims of the sample and IDR `r N$cbg_proc_bil$text` billion, `r N$cbg_proc_share$text` of the total.** Mild oral and dental disease accounts for few claims (`r N$cbg_mild_claims$text`), with a mean amount of IDR `r N$cbg_mild_mean$text`, `r N$cbg_mild_ratio$text` times the mean for dental procedures (@tbl-h4). INA-CBG packages 788 and 698 appear as numbers because INA-CBG used numeric codes when the packages were recorded before 2017.
+
+```{r}
+#| label: tbl-h4
+#| tbl-cap: "10 most common oral-dental INA-CBG (FKRTL). Unit: claims."
+# Table H.4: 10 Most Common Oral-Dental INA-CBG (FKRTL): the table as printed. Reads A$cbg_top. Writes tables/H4_cbg.csv.
+CBG_EN<-c(
+ "PROSEDUR PADA GIGI"="Dental procedures",
+ "PENYAKIT KRONIS KECIL LAIN-LAIN"="Other minor chronic diseases",
+ "GIGI"="Teeth/dental",
+ "KONSULTASI ATAU PEMERIKSAAN LAIN-LAIN"="Other consultation or examination",
+ "PENYAKIT MULUT DAN GIGI RINGAN"="Mild oral and dental disease",
+ "PERAWATAN LUKA"="Wound care",
+ "PROSEDUR KECIL LAIN-LAIN PADA TELINGA, HIDUNG, MULUT DAN TENGGOROKAN"="Other minor ear, nose, mouth and throat procedures",
+ "PROSEDUR LAIN-LAIN PADA TELINGA, HIDUNG, MULUT DAN TENGGOROKAN"="Other ear, nose, mouth and throat procedures",
+ "PROSEDUR BESAR PADA TELINGA, HIDUNG, MULUT DAN TENGGOROKAN"="Major ear, nose, mouth and throat procedures",
+ "PENYAKIT INFEKSI BAKTERI DAN PARASIT LAIN-LAIN"="Other bacterial and parasitic infectious diseases",
+ "PROSEDUR PADA MULUT LAIN-LAIN"="Other oral procedures",
+ "KEMOTERAPI"="Chemotherapy",
+ "NYERI ABDOMEN DAN GEJALA GASTROINTESTINAL LAIN-LAIN"="Abdominal pain and other gastrointestinal symptoms",
+ "PROSEDUR PADA KELENJAR LUDAH"="Salivary gland procedures")
+cbgen<-function(x){o<-unname(CBG_EN[as.character(x)]);ifelse(is.na(o),as.character(x),o)}
+cb<-A$cbg_top|>head(10)|>mutate(cbg=cbgen(cbg))|>wcsv("H4_cbg")
+gt::gt(cb)|>gt::cols_label(cbg="INA-CBG (oral-dental)",n_claims="Claims (sample)",total_bil_idr="Total (billion Rp)",mean_cost="Mean/claim (Rp)")|>
+  gt::fmt_number(columns=c(n_claims,total_bil_idr,mean_cost),decimals=0,use_seps=TRUE)|>gt::data_color(columns=total_bil_idr,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; cost is the verified amount (FKL48).
+
+
+**Hospital spending is concentrated: the costliest 1% of patients carry `r N$par1$text` of the amount, the costliest 10% carry `r N$par10$text` and the costliest half carry `r N$par50$text`.** The costliest 5% carry `r N$par5$text`, and the costliest 20% carry `r N$par20$text` (@fig-h5 and @tbl-h5). The costliest patients may have had an admission, but the table gives no care setting for the group. Outpatient claims account for the larger share of the amount (`r N$out_amt_share$text`), while admissions account for `r N$adm_amt_share$text`.
+
+```{r}
+#| label: fig-h5
+#| fig-cap: "**Share of the hospital amount carried by the costliest patients.** Unit: % of total FKRTL spend. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members; cost is the verified amount (FKL48)."
+#| fig-width: 8
+#| fig-height: 4.8
+# Figure: Oral-Dental FKRTL Spending Concentration: Share Absorbed by the Costliest Patients (Pareto, H4). Reads A$cost_pareto. Writes
+# tables/H4_cost_pareto.csv.
+pareto<-A$cost_pareto|>mutate(lab=paste0("Top ",top_pct,"%"),lab=factor(lab,levels=paste0("Top ",top_pct,"%")))|>wcsv("H4_cost_pareto")
+ggplot(pareto,aes(lab,share))+geom_col(width=.62,fill=PLUM)+geom_text(aes(label=pc1(share)),vjust=-.4,size=3.1,color=NAVY2)+
+  scale_y_continuous(limits=c(0,100),expand=expansion(mult=c(0,.1)))+
+  labs(title="Oral-Dental FKRTL Spending Concentration: Share Absorbed by the Costliest Patients (Pareto, H4) · Unit: % of total FKRTL spend",
+       subtitle=sprintf("The costliest %s%% of FKRTL patients absorb %s%% of all dental FKRTL spend; the top %s%% absorb %s%%. Hospital spend is highly concentrated in severe/surgical cases.",
+         formatC(A$cost_pareto$top_pct[1],format="d"),formatC(A$cost_pareto$share[1],format="f",digits=1),
+         formatC(A$cost_pareto$top_pct[3],format="d"),formatC(A$cost_pareto$share[3],format="f",digits=1)),
+       x="Costliest patient group (cumulative)",y="% of FKRTL spend",caption=CAPC)+th()
+```
+
+
+## RQ7: Are the patients served equally across provinces, areas and segments? {#sec-rq7}
+
+**The cumulative rate of patients served per 1,000 members varies `r N$prov_fold$text`-fold across the provinces, from `r N$des_papua$text` in Papua to `r N$des_best$text` in the Special Region of Yogyakarta.** Kepulauan Riau (`r N$prov_kepri$text`) and Bali (`r N$prov_bali$text`) follow Yogyakarta (@fig-i1 and @tbl-i1). The cumulative rates compare groups over ten years against the membership in one file. The rates do not measure use in one year.
+
+```{r}
+#| label: fig-i1
+#| fig-cap: "**Rate of oral-dental patients served per 1,000 JKN members, by province.** Unit: per 1,000 members. The rate is the cumulative rate of the ten years against the weighted members of the province. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 7.6
+# Figure: Rate of Oral-Dental Patients Served per 1,000 JKN Members, by Province. Reads A$served_rate_prov. Writes tables/I1_served_prov.csv.
+sr<-A$served_rate_prov|>filter(!is.na(rate_per1000))|>arrange(desc(rate_per1000))|>head(20)|>mutate(island_en=isl_en(island),prov_name=fct_reorder(prov_name,rate_per1000))|>wcsv("I1_served_prov")
+ggplot(sr,aes(rate_per1000,prov_name,fill=island_en))+geom_col(width=.72)+geom_text(aes(label=formatC(rate_per1000,format="f",digits=1)),hjust=-.06,size=2.6,color=NAVY2)+
+  scale_fill_manual(values=ISL_COLS,name=NULL)+scale_x_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.14)))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Rate of Oral-Dental Patients Served per 1,000 JKN Members, by Province · Unit: per 1,000 members",subtitle="Oral-dental patients (>=1 claim) per 1,000 regular-sample members.",x="per 1,000 members",y=NULL,caption=CAP)+th()
+```
+
+
+**The salaried segment has the highest rate (`r N$seg_ppu$text` per 1,000 members), and the two subsidised segments have the lowest rates (`r N$seg_apbn$text` and `r N$seg_apbd$text`).** The rate for the salaried segment (PPU) is `r N$seg_ratio$text` times the rate for the segment subsidised by regional budgets (PBI APBD). The rate is `r N$seg_pbpu$text` for the self-paying segment (PBPU) and `r N$seg_nw$text` for the non-worker segment (@fig-i2 and @tbl-i2). The pattern agrees with H7. The rate in cities is `r N$urb_city$text` per 1,000 members, against `r N$urb_kab$text` in districts, a ratio of `r N$urb_ratio$text` (@fig-i3 and @tbl-i3).
+
+```{r}
+#| label: fig-i2
+#| fig-cap: "**Served rate by membership segment (SES).** Unit: per 1,000 members. The rate is the cumulative rate of the ten years against the weighted members of the segment. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Served Rate by Membership Segment (SES). Reads A$equity_segment. Writes tables/I2_segment.csv.
+eq<-A$equity_segment|>mutate(segmen_en=unname(SEG_EN[segmen]),pbi_en=unname(PBI_EN[pbi]),segmen_en=fct_reorder(segmen_en,rate_per1000))|>wcsv("I2_segment")
+ggplot(eq,aes(rate_per1000,segmen_en,fill=pbi_en))+geom_col(width=.62)+geom_text(aes(label=formatC(rate_per1000,format="f",digits=1)),hjust=-.06,size=2.9,color=NAVY2)+
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY),name=NULL)+scale_x_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.16)))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Served Rate by Membership Segment (SES) · Unit: per 1,000 members",subtitle="Served per 1,000 members within segment. PBI (subsidised) vs Non-PBI.",x="served per 1,000 members",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-i3
+#| fig-cap: "**Served rate: city vs district.** Unit: per 1,000 members. The rate is the cumulative rate of the ten years against the weighted members of the area. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Served Rate: City vs District. Reads A$equity_urban_rate. Writes tables/I3_urban.csv.
+ur<-A$equity_urban_rate|>mutate(urb_en=unname(URB_EN[urb]),urb_en=factor(urb_en,levels=c("District (kabupaten)","City (kota)")))|>wcsv("I3_urban")
+ggplot(ur,aes(urb_en,rate_per1000,fill=urb_en))+geom_col(width=.55)+geom_text(aes(label=formatC(rate_per1000,format="f",digits=1)),vjust=-.4,size=3.2,color=NAVY2)+
+  scale_fill_manual(values=c("City (kota)"=NAVY,"District (kabupaten)"=AMBER),guide="none")+scale_y_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.14)))+
+  labs(title="Served Rate: City vs District · Unit: per 1,000 members",subtitle="Served per 1,000 members. Cities are higher = better access in urban areas.",x=NULL,y="served per 1,000 members",caption=CAP)+th()
+```
+
+
+**The numbers of patients rose on every island and in both groups of segments after 2021, and the number among subsidised members rose faster than the number among other members.** Java had the most patients each year (@fig-i4 and @tbl-i4). From 2015 to 2024, the number of patients among subsidised members rose `r N$pbi_fold$text`-fold, against `r N$nonpbi_fold$text`-fold among other members (@fig-i5 and @tbl-i5). Patient counts follow membership composition, so the rates above provide a fair comparison.
+
+```{r}
+#| label: fig-i4
+#| fig-cap: "**Trend of oral-dental patients served by island, 2015-2024.** Unit: unique patients per year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Trend of Oral-Dental Patients Served by Island, 2015-2024. Reads A$prev_year_island. Writes tables/I4_prev_year_island.csv.
+iy<-A$prev_year_island|>filter(island!="Tidak diketahui")|>mutate(island_en=isl_en(island))|>wcsv("I4_prev_year_island")
+ggplot(iy,aes(yr,wt,color=island_en))+geom_line(linewidth=1)+geom_point(size=1.5)+
+  scale_color_manual(values=ISL_COLS,name=NULL)+yrx()+scale_y_continuous(labels=SHORT(),limits=c(0,NA),expand=expansion(mult=c(0,.06)))+
+  guides(color=guide_legend(nrow=1))+
+  labs(title="Trend of Oral-Dental Patients Served by Island, 2015-2024 · Unit: unique patients (per year)",subtitle="Java dominates and recovers fastest post-pandemic; the inter-island gap persists.",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-i5
+#| fig-cap: "**Trend of patients served by PBI/non-PBI group.** Unit: unique patients per year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Trend of Patients Served by PBI/Non-PBI Group. Reads A$prev_year_seg. Writes tables/I5_prev_year_seg.csv.
+sy<-A$prev_year_seg|>mutate(pbi_en=unname(PBI_EN[pbi]))|>wcsv("I5_prev_year_seg")
+ggplot(sy,aes(yr,wt,fill=pbi_en))+geom_col(width=.7,position="dodge")+
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY),name=NULL)+yrx()+
+  scale_y_continuous(labels=SHORT(),expand=expansion(mult=c(0,.08)))+guides(fill=guide_legend(nrow=1))+
+  labs(title="Trend of Patients Served by PBI/Non-PBI Group · Unit: unique patients (per year)",subtitle="Volume follows membership composition; see the per-1,000 rate table for a fair comparison.",x=NULL,y="Patients (weighted)",caption=CAP)+th()
+```
+
+
+**The representation index is below 1 for the two subsidised segments and above 1 for the salaried and self-paying segments.** The index is `r N$ri_apbn$text` for PBI APBN, `r N$ri_apbd$text` for PBI APBD, `r N$ri_ppu$text` for PPU and `r N$ri_pbpu$text` for PBPU (@fig-i8 and @tbl-i8). The subsidised segments account for `r N$pbi_mem_share$text` of members and `r N$pbi_pts_share$text` of patients.
+
+```{r}
+#| label: fig-i8
+#| fig-cap: "**Representation index of the patients by membership segment.** Unit: index (1 = proportional). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.8
+# Figure: Representation Index of Oral-Dental Patients by Membership Segment (I1). Reads A$repr_index. Writes tables/I1_repr_index.csv.
+ri<-A$repr_index|>filter(!is.na(repr_index))|>mutate(segmen=segen(segmen),segmen=fct_reorder(segmen,repr_index))|>wcsv("I1_repr_index")
+ggplot(ri,aes(repr_index,segmen,fill=repr_index>=1))+geom_col(width=.62)+geom_vline(xintercept=1,linetype="dashed",color=GREY)+
+  geom_text(aes(label=formatC(repr_index,format="f",digits=2),hjust=ifelse(repr_index>=1,-.2,1.2)),size=3,color=NAVY2)+
+  scale_fill_manual(values=c("TRUE"=NAVY,"FALSE"=CORAL),name=NULL,labels=c("TRUE"="Proportional or over (>=1)","FALSE"="Under-represented (<1)"))+
+  scale_x_continuous(expand=expansion(mult=c(.02,.16)))+
+  labs(title="Representation Index of Oral-Dental Patients by Membership Segment (I1) · Unit: index (1 = proportional)",subtitle="Segment share among dental patients divided by its share of all JKN members. <1 = segment under-represented in dental care relative to membership.",x="Representation index (served-share / member-share)",y=NULL,caption=CAP)+th()
+```
+
+
+**The Concentration Index of use is `r N$ci_visits$text`, and the index of referral to hospital is `r N$ci_fkrtl$text`; both are positive and show use concentrated among the better-off segments.** The segment rank is a proxy for wealth (@fig-i9 and @tbl-i9). Among patients, the share ever referred to hospital is `r N$sg_nw$text` in the non-worker segment, `r N$sg_pbpu$text` in PBPU, `r N$sg_ppu$text` in PPU, `r N$sg_apbd$text` in PBI APBD and `r N$sg_apbn$text` in PBI APBN. The chi-square statistic for the gradient is `r N$chisq$text` with `r N$chisq_df$text` degrees of freedom, and Cramer's V is `r N$cramer$text`, so the gradient is statistically significant and weak in size (@fig-i10 and @tbl-i10).
+
+```{r}
+#| label: fig-i9
+#| fig-cap: "**Concentration Index of the use of dental care and of referral to hospital.** Unit: index between -1 and 1. The rank of the segments is a proxy for wealth, and a positive index means use concentrated among the better-off segments. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure: Oral-Dental Care Concentration Index (SES-rank proxy = JKN segment). Reads A$ci_fkrtl, A$ci_visits. Writes tables/I6_conc_index.csv.
+cid<-data.frame(
+  Measure=c("CI utilisation (visit count)","CI ever referred to FKRTL"),
+  CI=c(A$ci_visits$CI,A$ci_fkrtl$CI))|>filter(!is.na(CI))|>mutate(Measure=fct_reorder(Measure,CI))|>wcsv("I6_conc_index")
+ggplot(cid,aes(CI,Measure,fill=CI>0))+geom_col(width=.5)+geom_vline(xintercept=0,linetype="dashed",color=GREY)+
+  geom_text(aes(label=formatC(CI,format="f",digits=3),hjust=ifelse(CI>0,-.2,1.2)),size=3.1,color=NAVY2)+
+  scale_fill_manual(values=c("TRUE"=CORAL,"FALSE"=SKY),name=NULL,labels=c("TRUE"="Pro-better-off (CI>0)","FALSE"="Pro-poor (CI<0)"))+
+  scale_x_continuous(expand=expansion(mult=c(.18,.18)))+
+  labs(title="Oral-Dental Care Concentration Index (SES-rank proxy = JKN segment) · Unit: CI index [-1,1]",
+       subtitle=sprintf("CI>0 = utilisation concentrated among 'better-off' segments (pro-better-off). FKRTL referral CI=%s; utilisation CI=%s. Positive means access skews upward.",formatC(A$ci_fkrtl$CI,format="f",digits=3),formatC(A$ci_visits$CI,format="f",digits=3)),
+       x="Concentration Index (CI)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-i10
+#| fig-cap: "**Share of the patients ever referred to hospital, by membership segment.** Unit: share of the weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure: SES Gradient: % of Dental Patients Ever Referred to FKRTL, by Segment (I5). Reads A$ses_gradient_fkrtl. Writes tables/I5_ses_gradient.csv.
+sg<-A$ses_gradient_fkrtl$table|>mutate(seg=segen(seg),seg=fct_reorder(seg,pct_pos))|>wcsv("I5_ses_gradient")
+ggplot(sg,aes(pct_pos,seg,fill=seg))+geom_col(width=.66)+geom_text(aes(label=pc1(pct_pos)),hjust=-.06,size=3,color=NAVY2)+
+  scale_fill_manual(values=c("Non-worker"=SLATE,"PBI APBN"=AMBER,"PBI APBD"=RUST,"PBPU (self-paying)"=NAVY,"PPU (salaried)"=INDIGO),guide="none")+
+  scale_x_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.12)))+
+  labs(title="SES Gradient: % of Dental Patients Ever Referred to FKRTL, by Segment (I5) · Unit: % patients (weighted)",subtitle=sprintf("Chi-square of segment x FKRTL referral: chi2=%s (df=%s), p%s, Cramer V=%s. Statistically significant but a weak effect.",formatC(A$ses_gradient_fkrtl$chisq,format="f",digits=0),A$ses_gradient_fkrtl$df,ifelse(A$ses_gradient_fkrtl$p_value<0.001,"<0.001",paste0("=",formatC(A$ses_gradient_fkrtl$p_value,format="f",digits=3))),formatC(A$ses_gradient_fkrtl$cramers_v,format="f",digits=3)),x="% patients ever referred to FKRTL (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+**The age composition of the patients differs little across the segments, except in the non-worker segment, and the age composition of the members of each segment is not available.** The age-standardised ratio is `r N$asr_ppu$text` for PPU, `r N$asr_apbd$text` for PBI APBD, `r N$asr_apbn$text` for PBI APBN, `r N$asr_pbpu$text` for PBPU and `r N$asr_nw$text` for the non-worker segment, where the patients are younger (@fig-i11 and @tbl-i11). The ratio compares the patients' age composition with the cohort's age composition and is not a rate. The claims therefore cannot show how much of the rate gap between the salaried and subsidised segments reflects age differences.
+
+```{r}
+#| label: fig-i11
+#| fig-cap: "**Age-standardised ratio of the age composition of the patients, by membership segment.** Unit: ratio (cohort = 1). The ratio compares the age composition of the patients of a segment with that of the cohort, and a value above 1 means an older composition. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure: Age-Standardised Burden Ratio by Segment (SP2020 standard, I7). Reads A$age_std_seg. Writes tables/I7_age_std_seg.csv.
+asg<-A$age_std_seg|>filter(!is.na(std_ratio)&group!="Missing")|>mutate(group=segen(group),group=fct_reorder(group,std_ratio))|>wcsv("I7_age_std_seg")
+ggplot(asg,aes(std_ratio,group,fill=std_ratio>1))+geom_col(width=.66)+geom_vline(xintercept=1,linetype="dashed",color=GREY)+
+  geom_text(aes(label=formatC(std_ratio,format="f",digits=2),hjust=ifelse(std_ratio>1,-.2,1.2)),size=3,color=NAVY2)+
+  scale_fill_manual(values=c("TRUE"=CORAL,"FALSE"=SKY),name=NULL,labels=c("TRUE"="Older age composition","FALSE"="Younger age composition"))+
+  scale_x_continuous(expand=expansion(mult=c(.14,.16)))+
+  labs(title="Age-Standardised Burden Ratio by Segment (SP2020 standard, I7) · Unit: ratio (cohort=1)",subtitle="Each segment's age composition relative to the overall cohort composition, standardised to Indonesia's 2020 population age structure. >1 = older age structure.",x="Age-standardised ratio (cohort=1)",y=NULL,caption=CAP)+th()
+```
+
+
+## RQ8: How does the number of patients served compare with the oral problems in the community? {#sec-rq8}
+
+**The patients served in a year are a small part of the oral and dental problems reported in the community.** Riskesdas 2018 found `r N$rkd_problem$text` of the population had an oral or dental problem in the previous 12 months and `r N$rkd_care$text` received care from a dental health professional. The survey found active caries in `r N$rkd_caries$text` of the population and a mean DMF-T of `r N$rkd_dmft$text` (@tbl-j1). By the paper's proxy, JKN patients served in 2024 correspond to `r N$served_pct$text` of the population; the proxy divides the annual rate per 1,000 members by ten (@fig-j2 and @tbl-j2). The gap between the problem and the care received is `r N$gap_care$text` percentage points, and the gap between the problem and the patients served is `r N$gap_served$text` points.
+
+```{r}
+#| label: tbl-j1
+#| tbl-cap: "Oral and dental health of the population and benchmarks. Unit: see indicator."
+# Table J.1: National Oral-Dental Burden & Access Benchmark: the table as printed. Reads A$bench_gap. Writes tables/J1_bench_gap.csv.
+BENCH_IND_EN<-c("Prevalensi masalah gigi-mulut 12 bln"="Prevalence of oral-dental problems, past 12 months",
+ "Menerima perawatan tenaga medis gigi (EMD)"="Received care from a dental health professional (EMD)",
+ "Prevalensi karies aktif (DMF-T tinggi)"="Active caries prevalence (high DMF-T)",
+ "Rata-rata DMF-T penduduk Indonesia"="Mean DMF-T, Indonesian population",
+ "Anak menyikat gigi dengan benar"="Children brushing teeth correctly",
+ "Target rasio dokter gigi WHO"="WHO dentist-ratio target")
+BENCH_SRC_EN<-c("Riskesdas 2018"="Riskesdas 2018","WHO / Renstra"="WHO / Renstra (Ministry of Health)")
+bg<-A$bench_gap|>mutate(indikator=ifelse(!is.na(BENCH_IND_EN[indikator]),unname(BENCH_IND_EN[indikator]),indikator),
+  sumber=ifelse(!is.na(BENCH_SRC_EN[sumber]),unname(BENCH_SRC_EN[sumber]),sumber),
+  nilai=gsub(",",".",nilai,fixed=TRUE))|>wcsv("J1_bench_gap")
+gt::gt(bg)|>gt::cols_label(indikator="Indicator",nilai="Value",sumber="Source")|>gfmt()
+```
+
+*Source:* Riskesdas 2018 (Ministry of Health RI); WHO/Ministry-of-Health Renstra workforce-ratio target. For perspective against JKN utilisation.
+
+
+```{r}
+#| label: fig-j2
+#| fig-cap: "**Cascade from the oral problem in the community to the care received and to the patients served by JKN.** Unit: % of population. The third step divides the annual rate per 1,000 members by ten, and a patient served is not a patient cured. Source: Riskesdas 2018 (Kemenkes, oral-dental problem & received dental professional care); JKN regular (annual served proxy). Served is not cured (no clinical outcome in claims)."
+#| fig-width: 8
+#| fig-height: 4
+# Figure: Oral-Dental Cascade: Problem (Riskesdas 2018) -> Received Care -> JKN-Served (proxy). Reads A$cascade_ski. Writes tables/F_cascade_ski.csv.
+CASC_EN<-c("Bermasalah gigi-mulut 12 bln (Riskesdas 2018)"="Oral-dental problem, 12 mo (Riskesdas 2018)","Menerima perawatan tenaga medis gigi/EMD (Riskesdas 2018)"="Received dental professional care/EMD (Riskesdas 2018)","Terlayani JKN gigi (tahunan, proksi)"="Served within JKN, dental (annual, proxy)")
+csk<-A$cascade_ski|>mutate(step_en=factor(unname(CASC_EN[as.character(step)]),levels=unname(CASC_EN[levels(step)])))|>wcsv("F_cascade_ski")
+ggplot(csk,aes(pct,step_en,fill=step_en))+geom_col(width=.58)+geom_text(aes(label=pc1(pct)),hjust=-.1,size=3.2,color=NAVY2)+
+  scale_fill_manual(values=setNames(c(CORAL,AMBER,NAVY),levels(csk$step_en)),guide="none")+
+  scale_x_continuous(limits=c(0,NA),expand=expansion(mult=c(0,.2)))+
+  labs(title="Oral-Dental Cascade: Problem (Riskesdas 2018) -> Received Care -> JKN-Served (proxy) · Unit: % of population",
+       subtitle=sprintf("Problem %s%% far exceeds received dental professional care %s%% and JKN-served %s%% (annual proxy). Gap from problem to served ~%s pp.",
+         formatC(A$cascade_ski$pct[1],format="f",digits=1),formatC(A$cascade_ski$pct[2],format="f",digits=1),formatC(A$cascade_ski$pct[3],format="f",digits=1),formatC(A$cascade_ski$gap_from_measured[3],format="f",digits=1)),
+       x="% of population",y=NULL,caption="Source: Riskesdas 2018 (Kemenkes, oral-dental problem & received dental professional care); JKN regular (annual served proxy). Served != cured (no clinical outcome in claims).")+th()
+```
+
+
+The comparison agrees with H8 in direction, but the sources count different things. The survey covers the population and includes care in private practice and care paid out of pocket, while JKN claims cover JKN members and only care JKN pays for. The cascade stops at patients served and cannot show whether patients were treated successfully.

@@ -1,0 +1,127 @@
+# Data {#sec-data}
+
+## Sources {#sec-sources}
+
+**The analysis uses the regular sample of the BPJS Kesehatan Sample Data and compares the findings with the community survey Riskesdas 2018.** The regular sample is a one per cent sample of JKN member households observed from 2015 to 2024. The sample holds `r N$n_members_sample$text` members. With PSTV15 weights, the sample represents `r N$wt_members$text` members in the national population of JKN members. @tbl-sources shows what each source contributes.
+
+```{r}
+#| label: tbl-sources
+#| tbl-cap: "Data sources and what each contributes"
+# Table of the data sources. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Source = c("BPJS Kesehatan Sample Data, regular sample, 2015 to 2024", "Riskesdas 2018", "ICD-10", "Earlier calculation of the same data"),
+  `What the source contributes` = c(
+    paste0("Primary care records and hospital claims with the diagnosis, the setting, the referral link, the residence and the facility; the verified amount of hospital claims; the membership file with the segment, the residence, the sex, the date of birth and the weight PSTV15; ", N$n_rows$text, " claim rows of ", N$n_cohort$text, " patients"),
+    "The share of the population with an oral or dental problem in the previous 12 months, the share that received care from a dental health professional, the prevalence of active caries and the mean number of decayed, missing and filled teeth",
+    "The codes K00 to K14 that define a patient with an oral or dental disease",
+    paste0(N$n_frozen_absent$text, " objects that the summary tables do not hold and ", N$n_frozen_diff$text, " objects that differ from the summary tables, taken from an earlier calculation of the same data and not recomputed for this report")),
+  `Used for` = c("@sec-rq1 to @sec-rq7", "@sec-rq8", "@sec-cohort-def", "@sec-rq2, @sec-rq4, @sec-rq5, @sec-rq6 and @sec-rq7"),
+  check.names = FALSE))
+```
+
+*Note.* The claims record no clinical outcome or code for the procedure. *Source:* ARC analysis.
+
+## Cohort definition {#sec-cohort-def}
+
+**A patient is a member with at least one claim carrying a diagnosis K00 to K14.** The analysis counts the diagnosis in a primary care record (fields FKP14A and FKP15) or in the admission diagnosis or secondary diagnosis (field SDX) of a hospital claim. Field FKL15A records the admission diagnosis. When FKL15A is empty, fields FKL16, FKL17A and FKL18 replace FKL15A. Each patient counts once, regardless of claim count. The cohort holds `r N$n_cohort$text` patients in the sample and `r N$wt_cohort$text` weighted patients (@tbl-l01 and @tbl-l02). Of the patients, `r N$n_fktp_pts$text` have a primary care claim, `r N$n_fkrtl_pts$text` have a hospital claim and `r N$n_inp_pts$text` were admitted to hospital with a dental code.
+
+```{r}
+#| label: tbl-l01
+#| tbl-cap: "Cohort flow: patients of the regular sample with a dental claim. Unit: unique patients (sample)."
+# Table L0.1: Cohort Flow (STROBE): the table as printed. Writes tables/L0_flow.csv.
+flow<-data.frame(Stage=c("Regular-sample members","Patients with >=1 oral-dental claim (K00-K14)","  at FKTP","  at FKRTL","  oral-dental related inpatient"),
+  `Patients (sample)`=c(cf$member_all,cf$dental_pts,cf$fktp_pts,cf$fkrtl_pts,cf$inp_pts),check.names=FALSE)|>wcsv("L0_flow")
+gt::gt(flow)|>
+  gt::fmt_number(columns=2,decimals=0,use_seps=TRUE)|>gt::data_color(columns=2,colors=scales::col_numeric(SEQ,domain=NULL))|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members.
+
+
+```{r}
+#| label: tbl-l02
+#| tbl-cap: "Oral-dental cohort summary. Unit: mixed (see rows)."
+# Table L0.2: Oral-Dental Cohort Summary: the table as printed. Reads A$coverage, A$meta, A$pt_n, A$pt_wt. Writes tables/L0_strata.csv.
+strata<-data.frame(
+  Metric=c("Unique dental patients (sample)","Unique dental patients (weighted)","Total visit rows (sample)","FKTP-only patients","FKTP+FKRTL patients","FKRTL-only patients"),
+  Value=c(fmt(A$pt_n),fmt(A$pt_wt),fmt(A$meta$dv_rows),
+    pc1(A$coverage$pct[A$coverage$grpc=="FKTP saja"]),pc1(A$coverage$pct[A$coverage$grpc=="FKTP + FKRTL"]),pc1(A$coverage$pct[A$coverage$grpc=="FKRTL saja"])))|>wcsv("L0_strata")
+gt::gt(strata)|>gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members.
+
+
+## Definitions and measures {#sec-measures}
+
+**The paper distinguishes patients, visits and claims, as well as two rates per 1,000 members.** A visit is one claim row, either a hospital claim or a visit in primary care. @tbl-measures defines the measures used in the Results.
+
+```{r}
+#| label: tbl-measures
+#| tbl-cap: "Definitions of the measures"
+# Table of the definitions of the measures. Reads nothing; writes nothing.
+tab(data.frame(
+  Measure = c("Patient", "Patients served in a year", "Visit", "Weighted", "Annual rate per 1,000 members", "Cumulative rate per 1,000 members",
+              "Condition", "Late care ratio", "Oral surgery proxy", "Verified amount", "Referral link and referrer", "Residence and serving facility",
+              "Representation index", "Concentration Index", "Age-standardised ratio"),
+  Definition = c(
+    "A member with at least one claim coded K00 to K14 from 2015 to 2024, counted once",
+    "Patients with at least one claim in the calendar year, each counted once in the year",
+    "One claim row: a hospital outpatient claim, a hospital admission or a visit in primary care",
+    "Multiplied by the weight PSTV15, which projects the sample to the national population of JKN members",
+    paste0("Weighted patients of one year divided by the weighted members of the membership file (", N$wt_members$text, "), the same base in every year"),
+    paste0("Weighted patients of the ten years divided by the same base of members; the rate counts each patient once in ten years, so the rate is not the rate of one year"),
+    "The first dental code in a main diagnosis field: caries K02, pulp and periapical disease K04, gingival and periodontal disease K05, impaction K01, developmental disorders K00, stomatitis K12",
+    "Patients with pulp and periapical disease K04 divided by patients with caries K02, in the same year",
+    "Patients with impaction K01, patients with an admission and patients with a jaw disease K10, as a proxy because the claims carry no code for the procedure",
+    "The amount of the hospital claim verified by BPJS Kesehatan (the field FKL48), in nominal rupiah",
+    "The referral link of the hospital claim (the field FKP02) and the type of the referring facility (the field FKL28)",
+    "The district of the serving hospital (the fields FKL05 and FKL06) against the district of residence of the member (the fields PSTV09 and PSTV10)",
+    "The share of a segment among the patients divided by the share of the segment among the members; 1 means proportional",
+    "A measure of the inequality of use across the segments ranked from poorest to richest; zero means equality, and a positive value means use concentrated among the better off",
+    "The age composition of the patients of a segment against the age composition of the whole cohort, standardised to the age structure of Indonesia in 2020"),
+  check.names = FALSE))
+```
+
+*Note.* The Concentration Index uses the ranking of segments as a proxy for wealth because the claims lack household wealth data. *Source:* ARC analysis.
+
+## What the data checks found {#sec-data-checks}
+
+**Five data checks guide interpretation of results.** First, the admission diagnosis field of hospital claims is empty in 2015 and 2016. The analysis therefore retains hospital claims from both years by using fields FKL16, FKL17A and FKL18 when field FKL15A is empty.
+
+Second, some hospital patients have a dental code only in the secondary diagnosis. Of the `r N$fkrtl_all_wt$text` weighted hospital patients, `r N$sdx_pct$text` carry a code K00 to K14 only in the secondary diagnosis; patients with only a secondary dental diagnosis were admitted for another reason, most often a check-up or follow-up code (Z09) (@fig-l03 and @fig-l04). The dental disease is incidental in the hospital record for patients with only a secondary dental diagnosis. The hospital figures include both groups, whereas @sec-rq4 compares the hospital figures with the group with a dental admission diagnosis.
+
+```{r}
+#| label: fig-l03
+#| fig-cap: "**Oral-dental FKRTL patients: primary vs secondary diagnosis (SDX).** Unit: unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure: Oral-Dental FKRTL Patients: Primary vs Secondary Diagnosis (SDX). Reads A$fkrtl_split. Writes tables/L0_fkrtl_split.csv.
+sp<-A$fkrtl_split|>mutate(pct=round(100*wt/sum(wt),1),grp_en=unname(SDX_EN[grp]),grp_en=fct_reorder(grp_en,wt))|>wcsv("L0_fkrtl_split")
+ggplot(sp,aes(wt,grp_en,fill=grp_en))+geom_col(width=.55)+geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct),")")),hjust=-.03,size=3,color=GREY)+
+  scale_fill_manual(values=c("Dental as primary dx"=NAVY,"Dental as secondary dx only (SDX)"=CORAL),guide="none")+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.32)))+
+  labs(title="Oral-Dental FKRTL Patients: Primary vs Secondary Diagnosis (SDX) · Unit: unique patients",
+       subtitle="Some FKRTL patients carry a dental code only in a secondary diagnosis; they were treated for something else (incidental dental comorbidity).",x="Patients (weighted)",y=NULL,caption=CAP)+th()
+```
+
+
+```{r}
+#| label: fig-l04
+#| fig-cap: "**Primary diagnosis of hospital patients whose dental code is only in the secondary diagnosis.** Unit: claims. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code K00 to K14; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure: Primary Diagnosis of 'SDX-only' Oral-Dental FKRTL Patients. Reads A$sdx_primary_mix. Writes tables/L0_sdx_primary_mix.csv.
+sm<-A$sdx_primary_mix|>filter(icd3!="")|>head(8)|>mutate(pct=round(100*wt/sum(A$sdx_primary_mix$wt),1),lab=fct_reorder(icd3,wt))|>wcsv("L0_sdx_primary_mix")
+ggplot(sm,aes(wt,lab))+geom_col(width=.68,fill=CORAL)+geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct),")")),hjust=-.03,size=2.7,color=GREY)+
+  scale_x_continuous(labels=SHORT(),expand=expansion(mult=c(0,.30)))+
+  labs(title="Primary Diagnosis of 'SDX-only' Oral-Dental FKRTL Patients · Unit: claims",
+       subtitle="For patients with dental only as a secondary diagnosis, the reason for admission is dominated by Z09 (control/follow-up) and Z/R codes, not dental disease.",x="Claims (weighted)",y="ICD-10 (primary dx)",caption=CAP)+th()
+```
+
+
+Third, the analysis assigns each patient's condition from the main diagnosis fields. A hospital patient with a dental code only in the secondary diagnosis cannot be assigned a condition. At most `r N$sdx_unclass_max$text` patients in the sample, `r N$sdx_unclass_pct$text` of the cohort, cannot be assigned. Each condition's share uses the entire cohort as the denominator, so the share is a lower bound.
+
+Fourth, the summary tables do not reproduce every table of an earlier calculation of the same data. The summary tables contain `r N$n_frozen_diff$text` objects with values differing from the earlier calculation, and a further `r N$n_frozen_absent$text` objects were not retained. The paper uses the earlier values for the differing and missing objects without recomputing the values for the report, so every table built from the objects carries the earlier values. For example, the paper reports `r N$k04_pts$text` patients with pulp disease, while the summary tables report `r N$k04_pts_live$text`.
+
+Fifth, the gatekeeping exhibit shows shares of patients in the sample, not weighted shares. The exhibit reports `r N$gate_touch$text` of patients with a primary care contact and `r N$gate_bypass$text` without one, while @tbl-b2 gives the corresponding weighted shares of `r N$cov_touch$text` and `r N$cov_fkrtl_only$text`. The text reports the weighted shares, and the exhibit retains the shares of the sample.

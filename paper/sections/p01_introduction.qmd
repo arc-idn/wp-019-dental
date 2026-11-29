@@ -1,0 +1,43 @@
+# Introduction {#sec-intro}
+
+## Oral disease and the gap in dental care {#sec-intro-burden}
+
+**Oral conditions rank among the world's most common health problems, and untreated caries in permanent teeth is the most common oral condition.** In 2017, the Global Burden of Disease study counted `r N$gbd_oral$text` cases of oral conditions, including `r N$gbd_caries$text` people with untreated caries in permanent teeth [@bernabe2020]. Caries develops over time as bacteria and dietary sugar interact with teeth, saliva and fluoride exposure [@selwitz2007]. Untreated oral disease causes pain, infection and sepsis. Oral disease also reduces quality of life and productivity in adults and children [@peres2019].
+
+Oral diseases are largely preventable, yet persist where prevention and treatment are poorly funded, particularly in low- and middle-income countries [@peres2019; @watt2019]. Dental care therefore depends on what a health insurance scheme covers and where dentists work.
+
+**In Indonesia, far more people have dental problems than receive dental care.** The 2018 national Basic Health Research (Riskesdas) found that `r N$rkd_problem$text` of the population had an oral or dental problem in the previous 12 months. The survey found that `r N$rkd_care$text` of the population received care from a dental health professional [@riskesdas2018]. An analysis of the 2004 national socioeconomic survey found dental care use concentrated in higher socioeconomic groups among adults with a dental need. Higher socioeconomic status, residence in urban Java and insurance coverage went with dental care use [@maharani2009].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+**The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for dental care in primary care and in hospital.** JKN is Indonesia's route to universal health coverage [@agustina2019]. BPJS Kesehatan, JKN's administrator, releases claims from a sample of members for research [@fatimah2025]. Claims record each contact with a primary care facility (FKTP), each outpatient visit and each hospital admission (FKRTL), along with the diagnosis. Hospital claims also record the amount verified by BPJS Kesehatan. Primary care records carry no amount per visit because payment is by capitation. The membership file records each member's segment, residence and age.
+
+Claims capture only care that reaches a facility and is claimed. Claims omit dental care in private practice and care paid out of pocket. Claims carry diagnoses but no procedure code, so claims cannot distinguish an extraction from a filling or root canal treatment. Preventive programmes in schools and communities leave no claim. A claims study therefore describes dental care under JKN. Oral disease in the population lies outside the study's scope. Little is known from JKN claims about how many patients with oral and dental disease JKN serves each year, where care is provided or how late patients come to care. Little is also known from JKN claims about hospital costs and whether access is equal across provinces and membership segments.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first describes patients served and growth in the number of patients served. The second describes the share of care in primary care and hospital and the diseases primary care treats. The third examines the conditions that bring patients to care and signs of late care. The fourth describes hospital care and the pathway from primary care to hospital. The fifth describes the distance from patients' homes to the facility. The sixth describes hospital spending. The seventh examines equity across provinces, areas and membership segments. The eighth compares patients served with oral problems reported in the community. @sec-framework explains what patterns claims should show for each question and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with an oral or dental diagnosis does JKN serve each year, how fast does the number grow, and who and where are the patients?",
+    "How is dental care shared between primary care and hospitals, which diseases does primary care treat, and how often do patients return?",
+    "Which oral and dental conditions bring patients to care, and does care arrive late?",
+    "What does hospital care consist of, how do patients reach the hospital, and how large is the burden of oral surgery?",
+    "How close to home are patients treated in hospital, and where are the services scarce?",
+    "How much does JKN spend on the hospital care of the patients, on what, and on whom?",
+    "Are the patients served equally across provinces, areas and membership segments?",
+    "How does the number of patients served compare with the oral and dental problems reported in the community?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Oral and dental disease covers diseases of the oral cavity, salivary glands and jaws under codes K00 to K14 of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. *Source:* ARC analysis.
+
+The estimates describe patients and visits in the regular sample and are weighted to the national projection of JKN members unless reported as sample counts. The paper does not estimate the oral disease of the population of Indonesia.

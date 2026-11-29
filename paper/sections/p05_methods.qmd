@@ -1,0 +1,57 @@
+# Methods {#sec-methods}
+
+## Design, weighting and rates {#sec-methods-design}
+
+**The study is a descriptive analysis of claims, and every estimate is weighted unless the text names a count in the sample.** Members' PSTV15 weights project the sample to the national population of JKN members. Patient counts use one weight per patient. The paper reports patients served in a year, visits, claims and episodes as separate units. Each exhibit caption names the unit. The analysis describes association without estimating causes or effects.
+
+The two rates per 1,000 members have different meanings. The annual rate divides the weighted patients of one year by the weighted members in the membership file, and the cumulative rate divides the weighted patients of the ten years by the same members. The membership file holds one record per member, so the denominator is the same every year. For an early year, the annual rate is lower than a rate using the members of the same year as the denominator.
+
+## Conditions and late care {#sec-methods-conditions}
+
+**A patient's condition is read from the first dental code in a main diagnosis field, and the ratio of pulp disease to caries is a proxy for late care.** The conditions are caries (K02), pulp and periapical disease (K04, labelled pulpitis in the exhibits), gingival and periodontal disease (K05), impaction (K01), developmental disorders (K00) and stomatitis (K12). Patients can have several conditions, so the condition shares add to more than 100%. The late care ratio divides the patients with K04 by the patients with K02 in the same year. The ratio assumes that pulp and periapical disease follows untreated caries, but the claims do not show the sequence for a single patient.
+
+The analysis counts claim rows per patient over the ten years to measure visits. The first dental code recorded in a main diagnosis field determines the diagnosis group. One recorded visit gives no assurance of cure because the patient may have sought care elsewhere. Patients first seen in the final years of the study had less time to return, so the paper calculates the one-visit share again for patients first seen from 2015 to 2021.
+
+## Hospital care and referral {#sec-methods-hospital}
+
+**The analysis describes hospital care by setting, diagnosis, referral link and facility district.** Because the claims carry no code for the procedure, the paper uses impaction, admission and jaw disease as a proxy for the burden of oral surgery. For a hospital claim, a filled FKP02 field indicates a referral link from primary care. Field FKP02 is filled only from 2018 to 2023. Field FKL28 identifies the referring facility, and the district of the serving hospital is compared with the member's district of residence. The INA-CBG package is the payment group of the hospital claim. The paper treats the referral link and districts as proxies, and the claims do not identify the hospital.
+
+## Spending {#sec-methods-cost}
+
+**Spending is the verified amount of hospital claims, in nominal rupiah.** BPJS Kesehatan verifies the amount in field FKL48. The analysis uses the weighted verified amount without adjusting for inflation and excludes the claimed amount in field FKL47. Primary care records carry no amount because primary care is paid by capitation. The spending estimate therefore covers only the hospital component and understates JKN spending on dental care. Spending concentration is the share of the weighted amount accounted for by the costliest patients, ranked by each patient's amount.
+
+## Equity measures {#sec-methods-equity}
+
+**The analysis assesses equity using rates of patients served by province, area and membership segment, alongside four summary measures.** The segments are salaried members (PPU), self-paying members (PBPU), non-workers, and subsidised members. Contributions for subsidised members come from the national budget (PBI APBN) or regional budgets (PBI APBD). The cumulative rate by province, area and segment divides the weighted patients of the ten years by the weighted members of the same group. The rates are compared across groups and do not represent use in one year. The representation index divides a segment's share of patients by the same segment's share of members. The Concentration Index ranks members by membership segment as a proxy for wealth and measures the concentration of use and referral to hospital [@wagstaff1991]. A chi-square test assesses the gradient in referral across segments, with Cramer's V as the effect size. The age-standardised ratio compares the age composition of patients in each segment with the age composition of the cohort.
+
+The inverse care law states that the availability of good medical care varies inversely with need in the population served [@hart1971]. The claims carry no measure of need, so the paper compares rates across groups and describes the direction of the difference.
+
+## Comparison with the community {#sec-methods-gap}
+
+**The three-step cascade compares patients served in a year with oral problems reported in the 2018 community survey.** The first two steps report the share of the population with an oral or dental problem in the previous 12 months and the share who received care from a dental health professional [@riskesdas2018]. The third step divides patients served in a year per 1,000 members by ten to express the share in per cent. JKN members form the denominator for the third step, while the whole population forms the denominator for the first two steps, so the cascade shows the order of magnitude of the gap, not an exact share. The claims cannot show a fourth step based on patients treated successfully.
+
+## Inference and assumptions {#sec-methods-assumptions}
+
+**The paper reports weighted point estimates without confidence intervals and pairs each assumption with the relevant check or limit.** The regular sample is a household sample of about one per cent of members, so estimates for small groups, such as small provinces or segments, are uncertain. @tbl-assumptions lists the assumptions.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and the check or limit attached to each"
+# Table of the assumptions. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c("The claims describe the dental care that JKN serves", "A dental code in the claims is a dental problem of the patient",
+                 "Pulp and periapical disease follows untreated caries", "A visit is one claim row", "The weight PSTV15 of the membership record represents the patient",
+                 "The membership file gives one base of members for all years", "The segment ranks the members from poorest to richest",
+                 "Impaction, admission and jaw disease stand for oral surgery"),
+  `Check or limit` = c("Care in private practice and care paid out of pocket is absent, so the rates are not the oral disease of the population",
+                       "Hospital patients with the code only in the secondary diagnosis are shown separately, and the code is incidental for the patients",
+                       "The claims do not show the sequence in a single patient, so the ratio is a proxy",
+                       "One visit does not mean cure, and patients first seen late in the window had less time to return",
+                       "The estimates of small groups are uncertain, and the paper reports no confidence interval",
+                       "The base is the snapshot of the membership file, so the annual rate of the early years is understated",
+                       "The claims carry no household wealth, and the rank of the segments is a proxy",
+                       "The claims carry no code for the procedure, so the proxy counts diagnoses and admissions and not procedures"),
+  check.names = FALSE))
+```
+
+*Note.* The claims cannot test the assumptions in the table. *Source:* ARC analysis.

@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Oral and Dental Health in National Health Insurance, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/19/"
+repository-code: "https://github.com/arc-idn/wp-019-dental"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Oral conditions rank among the world’s most common health problems, and untreated caries in permanent teeth is the most common oral condition (GBD 2017 Oral Disorders Collaborators et al., 2020). Little is known from JKN claims about how many patients with oral and dental disease the scheme serves, where care is provided or how late patients come to care. Little is also known from JKN claims about hospital costs and whether access is equal across provinces and membership segments. The study described patients with oral and dental disease served by JKN from 2015 to 2024."
+keywords:
+  - "JKN Services"
+  - "oral health"
+  - "dental care"
+  - "utilisation"
+  - "JKN"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Oral and Dental Health in National Health Insurance, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "19"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/19/"
+  license: CC-BY-4.0

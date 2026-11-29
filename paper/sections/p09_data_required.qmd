@@ -1,0 +1,27 @@
+# Data still required {#sec-data-required}
+
+**Eight data items would let the next analysis answer questions the claims leave open.** @tbl-data-required pairs each item with a question and explains why the claims cannot answer each question now.
+
+```{r}
+#| label: tbl-data-required
+#| tbl-cap: "Data still required"
+# Table of the data still required. Reads nothing; writes nothing.
+tab(data.frame(
+  Data = c("Procedure code of each visit", "Number of JKN members in each year", "Referral link and facility identity in every year",
+           "Care in private practice and care paid out of pocket", "Date of the first symptom and of the first visit", "Clinical outcome of treatment",
+           "Household wealth and distance to the nearest dentist", "Amount paid by capitation for each visit in primary care"),
+  `Question that the data would answer` = c("Which share of care is preventive, restorative, endodontic or surgical, and does the type of care change by region and segment",
+                                            "What is the rate of patients served in each year and the growth of use beyond the growth of the scheme",
+                                            "Which hospitals receive the patients, and how far the patients travel",
+                                            "How much dental care is outside JKN, and who uses the care",
+                                            "Whether pulp disease follows untreated caries in the same patient, and how long patients wait",
+                                            "Whether treatment arrests caries and saves teeth",
+                                            "Whether the inequality in use follows wealth and distance",
+                                            "What primary care dental care costs JKN"),
+  `Why the claims do not answer now` = c("The claims carry the diagnosis only", "The sample holds one membership record for each member", "The field of the link is filled only from 2018 to 2023, and the claims carry no hospital identifier",
+                                         "Only claimed care is recorded", "The claims carry the date of the visit and not the date of the symptom", "The claims carry no outcome",
+                                         "The claims carry the segment and the district only", "Primary care is paid by capitation, so a visit has no amount"),
+  check.names = FALSE))
+```
+
+*Note.* The listed data could not be found in the sample. *Source:* ARC analysis.

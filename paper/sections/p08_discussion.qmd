@@ -1,0 +1,59 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-principal}
+
+**JKN serves a rapidly growing number of patients with oral and dental disease, almost all in primary care. The claims suggest that care arrives late and unequally, but cannot show how much of the population's need for oral and dental care JKN meets.** The weighted number of patients served rose `r N$fold$text`-fold from 2015 to 2024. Primary care alone served `r N$cov_fktp_only$text` of the patients, and the ratio of patients with pulp and periapical disease to patients with caries rose to `r N$ratio24$text`. The verified amount of hospital claims rose to IDR `r N$cost24_tn$text` trillion in 2024, and the costliest 10% of hospital patients carried `r N$par10$text` of the amount. The rate of patients served is `r N$seg_ratio$text` times higher in the salaried segment than in the subsidised segment of regional budgets; the highest provincial rate is `r N$des_best$text` per 1,000 members, against `r N$des_papua$text` in Papua. @tbl-hyp-results compares each hypothesis with the results.
+
+```{r}
+#| label: tbl-hyp-results
+#| tbl-cap: "Results by hypothesis"
+# Table of the results by hypothesis. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = paste0("H", 1:8),
+  Result = c(
+    paste0("Supported: the rate of patients served rose from ", N$rate15$text, " to ", N$rate24$text, " per 1,000 members, with a fall in 2020 and 2021; the base of members is one for all years"),
+    paste0("Supported: ", N$cov_fktp_only$text, " of the patients were served in primary care only, and ", N$one_visit$text, " made one visit"),
+    paste0("Supported as a proxy: the ratio of pulp and periapical disease to caries rose from ", N$ratio15$text, " to ", N$ratio24$text),
+    paste0("Supported: ", N$out_share$text, " of the hospital visits are outpatient visits, ", N$gate19$text, " of the outpatient visits of 2019 carry a referral link, and the number of patients with impaction rose ", N$imp_fold$text, "-fold"),
+    paste0("Supported: ", N$res_same$text, " of the hospital episodes are in the district of residence; the cumulative rate ranges from ", N$des_papua$text, " to ", N$des_best$text, " per 1,000 members across the provinces"),
+    paste0("Supported: admissions carry ", N$adm_amt_share$text, " of the amount, and the costliest 10% of the patients carry ", N$par10$text),
+    paste0("Supported: the rate of the subsidised segments is ", N$seg_apbn$text, " and ", N$seg_apbd$text, " per 1,000 members against ", N$seg_ppu$text, " in the salaried segment; the rate in districts is ", N$urb_kab$text, " against ", N$urb_city$text, " in cities"),
+    paste0("Supported in direction: the patients served in 2024 are ", N$served_pct$text, " of the population by the proxy, against ", N$rkd_care$text, " that received professional care in the survey")),
+  check.names = FALSE))
+```
+
+*Note.* The results are associations in claims. *Source:* ARC analysis.
+
+## Comparison with other studies {#sec-comparison}
+
+**The claims agree with the global finding that untreated caries is the most common oral condition, but show care seeking at a later disease stage.** The global burden study found untreated caries in permanent teeth affected more people than any other condition [@kassebaum2015; @bernabe2020]. In JKN, the most frequent diagnosis in primary care is pulp and periapical disease, and the ratio of pulp and periapical disease to caries rose to `r N$ratio24$text`. Untreated oral disease causes pain and infection [@peres2019], so the diagnosis of pulp and periapical disease may indicate the disease stage when a patient seeks care. The claims do not show whether earlier stages of caries were treated.
+
+**The concentration of use among the better-off segments agrees in direction with an earlier survey of Indonesian adults.** The analysis of the 2004 national socioeconomic survey found a positive concentration index for dental care use among adults with a dental need and higher use with higher socioeconomic status, residence in urban Java and insurance coverage [@maharani2009]. In the claims, the Concentration Index of use is positive (`r N$ci_visits$text`), and the rate in cities is `r N$urb_ratio$text` times the rate in districts. The paper does not compare the size of the indices because the survey and claims differ in population, period and measure.
+
+**The gap between oral problems and care is large in the survey and in the claims.** Riskesdas 2018 found that `r N$rkd_problem$text` of the population had an oral or dental problem and that `r N$rkd_care$text` received care from a dental health professional [@riskesdas2018], and the patients served by JKN correspond to `r N$served_pct$text` of the population by the proxy of the paper. The three figures come from different populations and periods. The cascade shows the order of magnitude of the gap.
+
+## Interpretation by hypothesis {#sec-interpretation}
+
+**The growth of the number of patients may follow the growth of JKN membership and the growth of use.** The sample uses one base of members for all years, so the annual rate in the early years is understated. The paper cannot separate the two sources of growth (H1). The fall in 2020 and 2021 coincides with the pandemic years, but the claims do not explain the fall.
+
+**Primary care is the entrance to dental care in JKN, and many patients make one visit.** Most patients had no hospital claim (H2). The share of patients with one visit may mean that the problem ended with one visit, patients sought care elsewhere or patients did not return. The claims cannot distinguish among the three explanations.
+
+**The rising ratio of pulp disease to caries is consistent with late care, if the pulp disease follows untreated caries (H3).** The ratio would also rise if diagnosis of pulp disease became more complete or care for early caries moved outside JKN. The three explanations call for different actions, but claims alone cannot distinguish among the explanations.
+
+**Referral from primary care is the route to hospital outpatient care, and the burden of oral surgery rose faster than the number of patients (H4).** The referral link is recorded only from 2018 to 2023. The proxy for oral surgery counts diagnoses and admissions, not procedures. The rise after 2021 may follow care deferred during the pandemic.
+
+**Patients are treated mostly near home, and the east has the lowest rates (H5).** Low rates in Papua, Maluku and East Nusa Tenggara may reflect fewer dentists and hospitals or lower use of dental care. Claims cannot distinguish between the explanations. Levesque and colleagues' access framework treats service availability and care affordability as separate dimensions [@levesque2013]. Claims measure neither dimension.
+
+**Hospital spending follows admissions and a small group of patients (H6), and the equity measures describe the direction of the difference between the segments (H7).** The lower rate in the subsidised segments agrees in direction with the inverse care law [@hart1971]. The claims carry no measure of need, so the paper cannot conclude that subsidised members need more care and receive less. The age composition of patients differs little between the salaried and subsidised segments. Without the age composition of members in each segment, the paper cannot say how much of the gap follows age.
+
+## Limitations {#sec-limitations}
+
+**The claims capture only the care that reaches a facility and is claimed, so the estimates are lower bounds of the oral disease of the population.** The claims omit dental care in private practice and care paid out of pocket. Primary care records carry no amount, so spending covers only the hospital component. Without procedure codes in the claims, the paper cannot distinguish among extraction, filling, root canal treatment and scaling. School and community preventive services leave no claim.
+
+**The sample design and the source file add limits.** The regular sample is a household sample of about one per cent of members, and estimates for small provinces and segments are uncertain. The analysis uses demographics from the membership file because demographic fields in primary care claims are largely missing. The annual rate uses one base of members for all years. Rates by province, segment and area are cumulative rates for the ten years. The Concentration Index ranks segments as a proxy for wealth. The Concentration Index, the standard for the age-standardised ratio and `r N$n_frozen_all$text` summary-table objects come from an earlier calculation of the same data and were not recomputed for this report. In some hospital patients, the dental code appears only in the secondary diagnosis, so the analysis cannot assign the affected patients a condition.
+
+## Implications for JKN and programme monitoring {#sec-implications}
+
+**The claims already allow BPJS Kesehatan and the Ministry of Health to follow a small set of indicators each year.** The indicators are patients served per 1,000 members, using each year's members as the denominator; the ratio of pulp and periapical disease to caries; the share of patients with one visit; the share of hospital outpatient visits with a referral link; the share of hospital episodes outside the province of residence; and the rate of patients served by province and segment. The World Health Organization sets the goal of universal health coverage for oral health by 2030 [@who2022oral], and the indicators would show JKN's progress towards that goal.
+
+**Three additions to the data would turn the descriptive pattern into evidence for decisions.** Procedure codes in primary care claims would allow counts of preventive care, fillings, root canal treatment and extraction. Membership counts for each year would give each annual rate the correct denominator. The referral link and facility identity would be needed in every claim and every year. Low rates in the eastern provinces and subsidised segments signal a need to review dentist supply and access for subsidised members. The claims do not explain the low rates.

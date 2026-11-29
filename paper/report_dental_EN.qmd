@@ -1,0 +1,134 @@
+---
+title: "Oral and Dental Health in National Health Insurance, 2015-2024"
+subtitle: "Patients served, care received, referral, hospital spending and equity, in the BPJS Kesehatan sample of national health insurance claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Oral and Dental Health in JKN, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Oral and dental health in the National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-F-01.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_dental_EN.qmd, and press Render (or run quarto render report_dental_EN.qmd in the analysis folder).
+     Output: analysis/report_dental_EN.html. The numbers behind every exhibit go to analysis/tables/ (other reports read that folder), one workbook
+     of the aggregate tables to analysis/outputs/tables_dental_jkn_en.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render takes about one minute and needs no database and no password.
+  The paper starts from the aggregate tables of the engine (dental_jkn_aggregates.rds), from the exhibits of the earlier edition of 3 July 2026 that the
+  file does not hold (data/frozen/), and from the dental claim rows (data/dental_claim_rows.rds, written once by R/00_extract.R, which needs database
+  read access and is run by an authorised person). The render computes the number of visits by diagnosis from the claim rows and stops if the counts
+  do not return to the aggregate table of the visits per patient.
+
+FLOW
+  dental_jkn_aggregates.rds   the aggregate tables of the engine run of 5 October 2026 (list A)
+  data/frozen/                the exhibits of the earlier edition, as printed, for the objects the file does not hold or does not reproduce
+  data/dental_claim_rows.rds  dental claim rows of the patients, patient number replaced by a hash; data/icd3_label.csv names of the ICD-10 codes
+  R/06_setup.R                packages, options, ARC style (R/arc_style.R)
+  R/01_bundle.R               loads the file, labels, palette, helpers; runs R/02_rebuilt_objects.R, R/03_corrections.R and R/04_visits_by_diagnosis.R
+  R/07_house.R                charts without a title of their own, labels of referrers and segments
+  R/08_text_helpers.R         number register of the text, table helper, run information
+  R/09_framework.R            the conceptual diagram
+  R/11_numbers.R              every number quoted in the text, registered once
+  R/12_workbook.R             companion workbook
+  sections/*.qmd              the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  R/sql_engine/               the database engine that wrote the aggregate tables (kept for the record, not run)
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the
+# document), then runs the steps of the paper in order. Reads data/ and R/; writes outputs/ and tables/.
+stopifnot(file.exists("report_dental_EN.qmd"))
+source(file.path("R", "06_setup.R"))             # step 6: packages, options, ARC style
+CODE <- "NCD-F-01"
+source(file.path("R", "01_bundle.R"))            # step 1: aggregate file (list A), labels, palette, helpers; runs R/02, R/03 and R/04
+if (!HAS_ROWS) stop("Missing data/dental_claim_rows.rds (see README.md): the tables of the visits by diagnosis need the claim rows.")
+source(file.path("R", "07_house.R"))             # step 7: charts without a title of their own, labels of referrers and segments
+source(file.path("R", "08_text_helpers.R"))      # step 8: number register, table helper, run information
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Oral conditions rank among the world's most common health problems, and untreated caries in permanent teeth is the most common oral condition [@bernabe2020]. Little is known from JKN claims about how many patients with oral and dental disease the scheme serves, where care is provided or how late patients come to care. Little is also known from JKN claims about hospital costs and whether access is equal across provinces and membership segments. The study described patients with oral and dental disease served by JKN from 2015 to 2024.
+
+**Methods.** The analysis used the regular sample of BPJS Kesehatan Sample Data, a one per cent sample of households. The sample included `r N$n_cohort$text` patients with a claim coded K00 to K14 in primary care or hospital. The sample was weighted to `r N$wt_cohort$text` patients in the national projection of JKN members. The analysis counted patients served each year and calculated the annual rate per 1,000 members. The analysis described the setting, conditions, visit counts, referral and facility district and measured the verified amount of hospital claims. Rates were compared by province, area and membership segment. Patients served were also compared with oral problems reported in the 2018 community survey.
+
+**Findings.** The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024. Primary care alone served `r N$cov_fktp_only$text` of the patients, and `r N$one_visit$text` made only one visit. The ratio of patients with pulp and periapical disease to patients with caries rose from `r N$ratio15$text` in 2015 to `r N$ratio24$text` in 2024. Outpatient visits accounted for `r N$out_share$text` of hospital visits, and `r N$res_same$text` of hospital episodes occurred in patients' districts of residence. The verified amount of hospital claims was IDR `r N$cost24_tn$text` trillion in 2024. The costliest 10% of hospital patients carried `r N$par10$text` of the amount. The cumulative rate per 1,000 members was `r N$seg_ppu$text` in the salaried segment versus `r N$seg_apbd$text` in the segment subsidised by regional budgets, and `r N$urb_city$text` in cities versus `r N$urb_kab$text` in districts. Patients served in 2024 corresponded to `r N$served_pct$text` of the population by the paper's proxy, against `r N$rkd_care$text` of the population that received care from a dental health professional in 2018.
+
+**Interpretation.** **JKN serves a growing number of patients with oral and dental disease, almost all in primary care. Claims show care that arrives late and lower use in subsidised segments, districts and the eastern provinces, but cannot show how much population need the care meets.** The number served is a lower bound of oral disease in the community. The ratio of pulp disease to caries is a proxy for late care. The annual rate uses the same base of members across years. Procedure codes, members in each year and care outside JKN would show whether care follows need.
+
+**Keywords:** oral health; dental caries; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+## A.8 Revision history {.unnumbered #sec-app-revisions}
+
+**The paper is revised in numbered editions, and the table lists what changed in each edition.** The numbers of figures and tables in the rows of the earlier editions are the numbers of those editions.
+
+```{r}
+#| label: tbl-revisions
+#| tbl-cap: "Revision history"
+# Revision history table. Editions 1 to 3 are as published; the row of edition 4 lists the changes of structure, text and labels. Reads nothing; writes nothing.
+tab(data.frame(
+  Edition = as.character(1:6),
+  Date = c("20 June 2026", "3 July 2026", "8 November 2026", "19 November 2026", "24 November 2026", "26 November 2026"),
+  Changes = c(
+    "First edition.",
+    "Second edition: adds the table of the characteristics of the patients, the referral pillar (the referral link, the referring facility, the referral geography), the geography of residence and facility, the gatekeeping of primary care, the concentration of hospital spending, the formal equity measures (the representation index, the Concentration Index, the gradient of referral and the age-standardised ratio), the cascade against Riskesdas 2018 and the consistency validator.",
+    "Third edition: the report is rendered from the folder of the analysis; the label of the pulp and periapical group is Pulpitis (reviewer comment of 6 July 2026); the number of visits by first recorded diagnosis is added (reviewer comment of 16 July 2026); the figures of the verified amount carry the correct label; English only.",
+    paste("Rewritten as a paper organised by eight research questions: Introduction, Conceptual framework and hypotheses, Data, Methods, Results, Discussion, Data still required and Answers to the research questions, with an abstract, a list of checked sources, a code map and this history; ARC page style in the palette of the non-communicable diseases; no code is shown on the page.",
+          "Every number in the text comes from the number register, and every exhibit of the earlier editions is kept (Appendix A.2). Figures carry no title of their own, and the caption holds title, unit, limit and source.",
+          "Corrections of text and labels, earlier statement to new statement, are in @tbl-corrections; every table has the numbers of the earlier edition.",
+          "English wording revised for the reader in a language pass with Codex Luna, and every change was read against the earlier text."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook (outputs/tables_dental_jkn_en.xlsx).
+write_numbers()
+write_workbook()
+```

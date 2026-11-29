@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. JKN served `r N$y24$text` patients in 2024, `r N$fold$text` times the number of 2015.** Most patients are adults aged 18 to 44 years, women are `r N$female$text` of the patients, and `r N$java_pts$text` of the patients live in Java.
+
+**RQ2. Primary care served `r N$cov_fktp_only$text` of patients without hospital care and `r N$cov_both$text` with hospital care.** Pulp and periapical disease is the most frequent diagnosis, and `r N$one_visit$text` of the patients made one visit in ten years.
+
+**RQ3. Pulp and periapical disease is the condition of `r N$c_k04$text` of patients, and the ratio of pulp and periapical disease to caries rose from `r N$ratio15$text` to `r N$ratio24$text`.** The ratio is consistent with late care, but claims cannot show the sequence in a single patient.
+
+**RQ4. Hospital care is `r N$out_share$text` outpatient care, and `r N$gate19$text` of the outpatient visits of 2019 carry a referral link.** Primary clinics and Puskesmas send most patients, and the number of patients with impaction rose `r N$imp_fold$text`-fold from 2015 to 2024.
+
+**RQ5. `r N$res_same$text` of the hospital episodes are treated in the district of residence.** Patients of Maluku and Papua leave the province most often, and the provinces of the east have the lowest rates.
+
+**RQ6. The verified amount of hospital claims was IDR `r N$cost24_tn$text` trillion in 2024, and the costliest 10% of the patients carried `r N$par10$text`.** Admissions account for `r N$adm_amt_share$text` of the amount, and dental procedures are the largest group of claims.
+
+**RQ7. The patients are not served equally.** The rate in the salaried segment is `r N$seg_ratio$text` times the rate in the subsidised segment of regional budgets, the rate in cities is `r N$urb_ratio$text` times the rate in districts, and provincial rates span a `r N$prov_fold$text`-fold range.
+
+**RQ8. The patients served in 2024 correspond to `r N$served_pct$text` of the population by the proxy, against `r N$rkd_problem$text` with an oral problem and `r N$rkd_care$text` with professional care in 2018.** The gap is large, but the survey and claims count different things.
